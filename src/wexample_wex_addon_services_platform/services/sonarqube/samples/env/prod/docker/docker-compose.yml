@@ -1,0 +1,6 @@
+services:
+  sonarqube:
+    environment:
+      - VIRTUAL_PROTO=https
+      - LETSENCRYPT_HOST=${APP_DOMAINS_STRING}
+      - LETSENCRYPT_EMAIL=${APP_EMAIL}

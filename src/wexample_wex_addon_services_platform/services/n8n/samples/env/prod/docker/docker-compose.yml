@@ -1,0 +1,8 @@
+services:
+  n8n:
+    environment:
+      - N8N_PORT=443
+      - LETSENCRYPT_HOST=${APP_DOMAINS_STRING}
+      - LETSENCRYPT_EMAIL=${APP_EMAIL}
+    ports:
+      - 5678:443

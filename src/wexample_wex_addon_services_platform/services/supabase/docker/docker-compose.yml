@@ -1,0 +1,430 @@
+services:
+
+  supabase_db:
+    container_name: ${APP_PROJECT_NAME}_supabase_db
+    image: supabase/postgres:15.8.1.085
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      POSTGRES_PORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      PGPASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      PGDATABASE: ${SUPABASE_POSTGRES_DB:-postgres}
+      POSTGRES_DB: ${SUPABASE_POSTGRES_DB:-postgres}
+      JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      JWT_EXP: ${SUPABASE_JWT_EXPIRY:-3600}
+    volumes:
+      - ${APP_PATH}supabase/db/data:/var/lib/postgresql/data:Z
+      - ${APP_PATH}supabase/db/config:/etc/postgresql-custom
+      - ${APP_PATH}supabase/config/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:Z
+      - ${APP_PATH}supabase/config/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:Z
+      - ${APP_PATH}supabase/config/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:Z
+      - ${APP_PATH}supabase/config/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:Z
+      - ${APP_PATH}supabase/config/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:Z
+      - ${APP_PATH}supabase/config/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:Z
+      - ${APP_PATH}supabase/config/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:Z
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+    networks:
+      wex_net:
+        aliases:
+          - db
+
+  supabase_analytics:
+    container_name: ${APP_PROJECT_NAME}_supabase_analytics
+    image: supabase/logflare:1.36.1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "http://localhost:4000/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 10
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+    environment:
+      LOGFLARE_NODE_HOST: 127.0.0.1
+      DB_USERNAME: supabase_admin
+      DB_DATABASE: _supabase
+      DB_HOSTNAME: ${SUPABASE_POSTGRES_HOST:-supabase_db}
+      DB_PORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      DB_PASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      DB_SCHEMA: _analytics
+      LOGFLARE_PUBLIC_ACCESS_TOKEN: ${SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN}
+      LOGFLARE_PRIVATE_ACCESS_TOKEN: ${SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN}
+      LOGFLARE_SINGLE_TENANT: "true"
+      LOGFLARE_SUPABASE_MODE: "true"
+      POSTGRES_BACKEND_URL: postgresql://supabase_admin:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/_supabase
+      POSTGRES_BACKEND_SCHEMA: _analytics
+      LOGFLARE_FEATURE_FLAG_OVERRIDE: multibackend=true
+    networks:
+      wex_net:
+        aliases:
+          - analytics
+
+  supabase_studio:
+    container_name: ${APP_PROJECT_NAME}_supabase_studio
+    image: supabase/studio:2026.04.08-sha-205cbe7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/platform/profile').then((r) => {if (r.status !== 200) throw new Error(r.status)})"]
+      timeout: 10s
+      interval: 5s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      supabase_analytics:
+        condition: service_healthy
+    environment:
+      HOSTNAME: "0.0.0.0"
+      STUDIO_PG_META_URL: http://supabase_meta:8080
+      POSTGRES_PORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      POSTGRES_HOST: ${SUPABASE_POSTGRES_HOST:-supabase_db}
+      POSTGRES_DB: ${SUPABASE_POSTGRES_DB:-postgres}
+      POSTGRES_PASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      PG_META_CRYPTO_KEY: ${SUPABASE_PG_META_CRYPTO_KEY}
+      PGRST_DB_SCHEMAS: ${SUPABASE_PGRST_DB_SCHEMAS:-public,storage,graphql_public}
+      DEFAULT_ORGANIZATION_NAME: ${SUPABASE_STUDIO_DEFAULT_ORGANIZATION:-Default Organization}
+      DEFAULT_PROJECT_NAME: ${SUPABASE_STUDIO_DEFAULT_PROJECT:-Default Project}
+      SUPABASE_URL: http://supabase_kong:8000
+      SUPABASE_PUBLIC_URL: http://${APP_DOMAIN}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      LOGFLARE_PUBLIC_ACCESS_TOKEN: ${SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN}
+      LOGFLARE_PRIVATE_ACCESS_TOKEN: ${SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN}
+      LOGFLARE_URL: http://supabase_analytics:4000
+      NEXT_PUBLIC_ENABLE_LOGS: "true"
+      NEXT_ANALYTICS_BACKEND_PROVIDER: postgres
+    volumes:
+      - ${APP_PATH}supabase/snippets:/app/snippets:Z
+      - ${APP_PATH}supabase/functions:/app/edge-functions:Z
+    networks:
+      wex_net:
+        aliases:
+          - studio
+
+  supabase_kong:
+    container_name: ${APP_PROJECT_NAME}_supabase_kong
+    image: kong/kong:3.9.1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      supabase_studio:
+        condition: service_healthy
+    expose:
+      - 8000
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_DNS_NOT_FOUND_TTL: 1
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+      KONG_PROXY_ACCESS_LOG: /dev/stdout combined
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      DASHBOARD_USERNAME: ${SUPABASE_DASHBOARD_USERNAME}
+      DASHBOARD_PASSWORD: ${SUPABASE_DASHBOARD_PASSWORD}
+      VIRTUAL_HOST: ${APP_DOMAINS_STRING}
+      VIRTUAL_PORT: 8000
+    volumes:
+      - ${APP_PATH}supabase/config/api/kong.yml:/home/kong/temp.yml:ro,z
+      - ${APP_PATH}supabase/config/api/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro,z
+    entrypoint: /home/kong/kong-entrypoint.sh
+    networks:
+      wex_net:
+        aliases:
+          - kong
+
+  supabase_auth:
+    container_name: ${APP_PROJECT_NAME}_supabase_auth
+    image: supabase/gotrue:v2.186.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://${APP_DOMAIN}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}
+      GOTRUE_SITE_URL: http://${APP_DOMAIN}
+      GOTRUE_URI_ALLOW_LIST: ${SUPABASE_ADDITIONAL_REDIRECT_URLS:-}
+      GOTRUE_DISABLE_SIGNUP: ${SUPABASE_DISABLE_SIGNUP:-false}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: ${SUPABASE_JWT_EXPIRY:-3600}
+      GOTRUE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: ${SUPABASE_ENABLE_EMAIL_SIGNUP:-true}
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: ${SUPABASE_ENABLE_ANONYMOUS_USERS:-false}
+      GOTRUE_MAILER_AUTOCONFIRM: ${SUPABASE_ENABLE_EMAIL_AUTOCONFIRM:-false}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SUPABASE_SMTP_ADMIN_EMAIL}
+      GOTRUE_SMTP_HOST: ${SUPABASE_SMTP_HOST}
+      GOTRUE_SMTP_PORT: ${SUPABASE_SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SUPABASE_SMTP_USER}
+      GOTRUE_SMTP_PASS: ${SUPABASE_SMTP_PASS}
+      GOTRUE_SMTP_SENDER_NAME: ${SUPABASE_SMTP_SENDER_NAME}
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_EXTERNAL_PHONE_ENABLED: ${SUPABASE_ENABLE_PHONE_SIGNUP:-false}
+      GOTRUE_SMS_AUTOCONFIRM: ${SUPABASE_ENABLE_PHONE_AUTOCONFIRM:-false}
+    networks:
+      wex_net:
+        aliases:
+          - auth
+
+  supabase_rest:
+    container_name: ${APP_PROJECT_NAME}_supabase_rest
+    image: postgrest/postgrest:v14.8
+    restart: unless-stopped
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}
+      PGRST_DB_SCHEMAS: ${SUPABASE_PGRST_DB_SCHEMAS:-public,storage,graphql_public}
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: ${SUPABASE_JWT_EXPIRY:-3600}
+    networks:
+      wex_net:
+        aliases:
+          - rest
+
+  supabase_realtime:
+    container_name: ${APP_PROJECT_NAME}_supabase_realtime
+    image: supabase/realtime:v2.76.5
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer ${SUPABASE_ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"]
+      timeout: 5s
+      interval: 30s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DB_HOST: ${SUPABASE_POSTGRES_HOST:-supabase_db}
+      DB_PORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      DB_NAME: ${SUPABASE_POSTGRES_DB:-postgres}
+      DB_AFTER_CONNECT_QUERY: 'SET search_path TO _realtime'
+      DB_ENC_KEY: subabaserealtime
+      API_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      SECRET_KEY_BASE: ${SUPABASE_SECRET_KEY_BASE}
+      METRICS_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      DNS_NODES: "''"
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+    networks:
+      wex_net:
+        aliases:
+          - realtime-dev.supabase-realtime
+
+  supabase_storage:
+    container_name: ${APP_PROJECT_NAME}_supabase_storage
+    image: supabase/storage-api:v1.48.26
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+      supabase_rest:
+        condition: service_started
+      supabase_imgproxy:
+        condition: service_started
+    environment:
+      ANON_KEY: ${SUPABASE_ANON_KEY}
+      SERVICE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://supabase_rest:3000
+      AUTH_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}
+      STORAGE_PUBLIC_URL: http://${APP_DOMAIN}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: ${SUPABASE_STORAGE_S3_BUCKET:-supabase}
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: ${SUPABASE_STORAGE_TENANT_ID:-default}
+      REGION: ${SUPABASE_REGION:-local}
+      ENABLE_IMAGE_TRANSFORMATION: "true"
+      IMGPROXY_URL: http://supabase_imgproxy:5001
+      S3_PROTOCOL_ACCESS_KEY_ID: ${SUPABASE_S3_PROTOCOL_ACCESS_KEY_ID:-}
+      S3_PROTOCOL_ACCESS_KEY_SECRET: ${SUPABASE_S3_PROTOCOL_ACCESS_KEY_SECRET:-}
+    volumes:
+      - ${APP_PATH}supabase/storage:/var/lib/storage:z
+    networks:
+      wex_net:
+        aliases:
+          - storage
+
+  supabase_imgproxy:
+    container_name: ${APP_PROJECT_NAME}_supabase_imgproxy
+    image: darthsim/imgproxy:v3.30.1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
+    environment:
+      IMGPROXY_BIND: ":5001"
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /
+      IMGPROXY_USE_ETAG: "true"
+      IMGPROXY_AUTO_WEBP: "true"
+      IMGPROXY_MAX_SRC_RESOLUTION: 16.8
+    volumes:
+      - ${APP_PATH}supabase/storage:/var/lib/storage:z
+    networks:
+      wex_net:
+        aliases:
+          - imgproxy
+
+  supabase_meta:
+    container_name: ${APP_PROJECT_NAME}_supabase_meta
+    image: supabase/postgres-meta:v0.96.3
+    restart: unless-stopped
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: ${SUPABASE_POSTGRES_HOST:-supabase_db}
+      PG_META_DB_PORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      PG_META_DB_NAME: ${SUPABASE_POSTGRES_DB:-postgres}
+      PG_META_DB_USER: supabase_admin
+      PG_META_DB_PASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      CRYPTO_KEY: ${SUPABASE_PG_META_CRYPTO_KEY}
+    networks:
+      wex_net:
+        aliases:
+          - meta
+
+  supabase_functions:
+    container_name: ${APP_PROJECT_NAME}_supabase_functions
+    image: supabase/edge-runtime:v1.71.2
+    restart: unless-stopped
+    depends_on:
+      supabase_kong:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      SUPABASE_URL: http://supabase_kong:8000
+      SUPABASE_PUBLIC_URL: http://${APP_DOMAIN}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgresql://postgres:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}
+      VERIFY_JWT: "${SUPABASE_FUNCTIONS_VERIFY_JWT:-true}"
+    volumes:
+      - ${APP_PATH}supabase/functions:/home/deno/functions:Z
+    command: ["start", "--main-service", "/home/deno/functions/main"]
+    networks:
+      wex_net:
+        aliases:
+          - functions
+
+  supabase_vector:
+    container_name: ${APP_PROJECT_NAME}_supabase_vector
+    image: timberio/vector:0.53.0-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9001/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
+    environment:
+      LOGFLARE_PUBLIC_ACCESS_TOKEN: ${SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN}
+    volumes:
+      - ${APP_PATH}supabase/config/logs/vector.yml:/etc/vector/vector.yml:ro,z
+      - /var/run/docker.sock:/var/run/docker.sock:ro,z
+    command: ["--config", "/etc/vector/vector.yml"]
+    security_opt:
+      - "label=disable"
+    networks:
+      wex_net:
+        aliases:
+          - vector
+
+  supabase_pooler:
+    container_name: ${APP_PROJECT_NAME}_supabase_pooler
+    image: supabase/supavisor:2.7.4
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sSfL", "--head", "-o", "/dev/null", "http://127.0.0.1:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      supabase_db:
+        condition: service_healthy
+    ports:
+      - ${SUPABASE_POSTGRES_PORT:-5432}:5432
+      - ${SUPABASE_POOLER_PROXY_PORT_TRANSACTION:-6543}:6543
+    environment:
+      PORT: 4000
+      POSTGRES_PORT: ${SUPABASE_POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${SUPABASE_POSTGRES_DB:-postgres}
+      POSTGRES_PASSWORD: ${SUPABASE_POSTGRES_PASSWORD}
+      DATABASE_URL: ecto://supabase_admin:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/_supabase
+      CLUSTER_POSTGRES: "true"
+      SECRET_KEY_BASE: ${SUPABASE_SECRET_KEY_BASE}
+      VAULT_ENC_KEY: ${SUPABASE_VAULT_ENC_KEY}
+      API_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      METRICS_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      REGION: local
+      ERL_AFLAGS: -proto_dist inet_tcp
+      POOLER_TENANT_ID: ${SUPABASE_POOLER_TENANT_ID:-default}
+      POOLER_DEFAULT_POOL_SIZE: ${SUPABASE_POOLER_DEFAULT_POOL_SIZE:-20}
+      POOLER_MAX_CLIENT_CONN: ${SUPABASE_POOLER_MAX_CLIENT_CONN:-100}
+      POOLER_POOL_MODE: transaction
+      DB_POOL_SIZE: ${SUPABASE_POOLER_DB_POOL_SIZE:-5}
+    volumes:
+      - ${APP_PATH}supabase/config/pooler/pooler.exs:/etc/pooler/pooler.exs:ro,z
+    command:
+      - /bin/sh
+      - -c
+      - /app/bin/migrate && /app/bin/supavisor eval "$$(cat /etc/pooler/pooler.exs)" && /app/bin/server
+    networks:
+      wex_net:
+        aliases:
+          - pooler

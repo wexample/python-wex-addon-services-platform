@@ -1,0 +1,8 @@
+name: rabbitmq
+tags:
+  - platform
+  - messaging
+dependencies:
+  - proxy
+docker:
+  compose: docker/docker-compose.yml

@@ -1,0 +1,55 @@
+name: supabase
+tags:
+  - platform
+  - baas
+docker:
+  compose: docker/docker-compose.yml
+vars:
+  SUPABASE_SMTP_HOST:
+    default: ""
+    description: "SMTP host for auth emails (leave empty to disable)"
+  SUPABASE_SMTP_USER:
+    default: ""
+    description: "SMTP username"
+  SUPABASE_SMTP_PASS:
+    default: ""
+    description: "SMTP password"
+  SUPABASE_SMTP_ADMIN_EMAIL:
+    default: ""
+    description: "SMTP sender admin email"
+  SUPABASE_SMTP_SENDER_NAME:
+    default: "Supabase"
+    description: "SMTP sender display name"
+  SUPABASE_JWT_SECRET:
+    generated: true
+    description: "JWT secret auto-generated at install"
+  SUPABASE_ANON_KEY:
+    generated: true
+    description: "JWT anon key auto-generated at install"
+  SUPABASE_SERVICE_ROLE_KEY:
+    generated: true
+    description: "JWT service_role key auto-generated at install"
+  SUPABASE_SECRET_KEY_BASE:
+    generated: true
+    description: "Secret key base auto-generated at install"
+  SUPABASE_VAULT_ENC_KEY:
+    generated: true
+    description: "Vault encryption key auto-generated at install"
+  SUPABASE_PG_META_CRYPTO_KEY:
+    generated: true
+    description: "pg-meta crypto key auto-generated at install"
+  SUPABASE_POSTGRES_PASSWORD:
+    generated: true
+    description: "Postgres password auto-generated at install"
+  SUPABASE_DASHBOARD_USERNAME:
+    default: "admin"
+    description: "Supabase Studio login username"
+  SUPABASE_DASHBOARD_PASSWORD:
+    generated: true
+    description: "Dashboard password auto-generated at install"
+  SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN:
+    generated: true
+    description: "Logflare public access token auto-generated at install"
+  SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN:
+    generated: true
+    description: "Logflare private access token auto-generated at install"

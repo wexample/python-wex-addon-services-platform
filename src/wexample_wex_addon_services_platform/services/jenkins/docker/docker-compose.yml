@@ -1,0 +1,15 @@
+services:
+  jenkins:
+    extends:
+      file: ${SERVICE_DEFAULT_COMPOSE}
+      service: default
+    container_name: ${APP_PROJECT_NAME}_jenkins
+    image: jenkins/jenkins:2.60.3
+    ports:
+      - "50000:50000"
+    environment:
+      - VIRTUAL_HOST=${APP_DOMAINS_STRING}
+      - VIRTUAL_PORT=8080
+    volumes:
+      - ${APP_PATH}jenkins/config:/jenkins_config
+      - ${APP_PATH}jenkins/home:/var/jenkins_home

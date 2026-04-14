@@ -1,0 +1,21 @@
+services:
+  listmonk:
+    container_name: ${APP_PROJECT_NAME}_listmonk
+    image: listmonk/listmonk:v2.5.1
+    ports:
+      - 9000:9000
+    environment:
+      - VIRTUAL_HOST=${APP_DOMAINS_STRING}
+      - TZ=Europe/Paris
+      - LISTMONK_app__address=:9000
+      - LISTMONK_db__host=${SERVICE_POSTGRES_HOST}
+      - LISTMONK_db__port=${SERVICE_POSTGRES_PORT}
+      - LISTMONK_db__user=${SERVICE_POSTGRES_USER}
+      - LISTMONK_db__password=${SERVICE_POSTGRES_PASSWORD}
+      - LISTMONK_db__database=${SERVICE_POSTGRES_NAME}
+    volumes:
+      - ${APP_PATH}config.toml:/listmonk/config.toml
+    extends:
+      file: ${SERVICE_DEFAULT_COMPOSE}
+      service: default
+    command: [sh, -c, "yes | ./listmonk --install && ./listmonk"]

@@ -1,0 +1,7 @@
+services:
+  ollama:
+    container_name: ${APP_PROJECT_NAME}_ollama
+    image: ollama/ollama:latest
+    extends:
+      file: ${SERVICE_DEFAULT_COMPOSE}
+      service: default

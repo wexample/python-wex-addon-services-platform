@@ -1,0 +1,5 @@
+services:
+  listmonk:
+    extends:
+      file: ${SERVICE_LISTMONK_COMPOSE}
+      service: listmonk

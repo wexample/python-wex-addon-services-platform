@@ -1,0 +1,5 @@
+services:
+  sonarqube:
+    extends:
+      file: ${SERVICE_SONARQUBE_COMPOSE}
+      service: sonarqube

@@ -1,0 +1,6 @@
+services:
+  gitlab:
+    environment:
+      - LETSENCRYPT_EMAIL=${APP_EMAIL}
+      - LETSENCRYPT_HOST=${APP_DOMAINS_STRING}
+      - VIRTUAL_PROTO=https

@@ -1,0 +1,6 @@
+name: ollama
+tags:
+  - platform
+  - ai
+docker:
+  compose: docker/docker-compose.yml

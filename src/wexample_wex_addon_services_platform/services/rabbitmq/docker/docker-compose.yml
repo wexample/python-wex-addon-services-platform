@@ -1,0 +1,21 @@
+services:
+  rabbitmq:
+    container_name: ${APP_PROJECT_NAME}_rabbitmq
+    image: rabbitmq:4.0.5-management
+    environment:
+      - VIRTUAL_HOST=${APP_DOMAINS_STRING}
+      - VIRTUAL_PORT=15672
+      - RABBITMQ_DEFAULT_USER=${SERVICE_RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${SERVICE_RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+        reservations:
+          memory: 512M
+    extends:
+      file: ${SERVICE_DEFAULT_COMPOSE}
+      service: default

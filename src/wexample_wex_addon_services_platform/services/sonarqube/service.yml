@@ -1,0 +1,9 @@
+name: sonarqube
+tags:
+  - platform
+  - quality
+dependencies:
+  - postgres
+  - proxy
+docker:
+  compose: docker/docker-compose.yml
