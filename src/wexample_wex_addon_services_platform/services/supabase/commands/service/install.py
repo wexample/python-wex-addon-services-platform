@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from wexample_wex_core.const.globals import COMMAND_TYPE_SERVICE
@@ -12,7 +10,10 @@ if TYPE_CHECKING:
     from wexample_wex_core.context.execution_context import ExecutionContext
 
 
-@command(type=COMMAND_TYPE_SERVICE, description="Install supabase: generate secrets and fetch config files")
+@command(
+    type=COMMAND_TYPE_SERVICE,
+    description="Install supabase: generate secrets and fetch config files",
+)
 def supabase__service__install(
     context: ExecutionContext,
     service: AppService,
@@ -32,35 +33,67 @@ def supabase__service__install(
     )
 
     def _jwt(secret: str, role: str) -> str:
-        header = base64.urlsafe_b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode()).rstrip(b"=").decode()
+        header = (
+            base64.urlsafe_b64encode(
+                json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
+            )
+            .rstrip(b"=")
+            .decode()
+        )
         now = int(time.time())
-        payload = base64.urlsafe_b64encode(json.dumps({"role": role, "iss": "supabase", "iat": now, "exp": now + 157680000}).encode()).rstrip(b"=").decode()
-        sig = base64.urlsafe_b64encode(hmac.new(secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256).digest()).rstrip(b"=").decode()
+        payload = (
+            base64.urlsafe_b64encode(
+                json.dumps(
+                    {
+                        "role": role,
+                        "iss": "supabase",
+                        "iat": now,
+                        "exp": now + 157680000,
+                    }
+                ).encode()
+            )
+            .rstrip(b"=")
+            .decode()
+        )
+        sig = (
+            base64.urlsafe_b64encode(
+                hmac.new(
+                    secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256
+                ).digest()
+            )
+            .rstrip(b"=")
+            .decode()
+        )
         return f"{header}.{payload}.{sig}"
 
     app_path = service.app_workdir.get_path()
     jwt_secret = secrets.token_hex(32)
 
     # Generate secrets and write to .env (gitignored)
-    file_env_append_as_real_user(app_path / ".wex" / ".env", {
-        "SUPABASE_JWT_SECRET": jwt_secret,
-        "SUPABASE_ANON_KEY": _jwt(jwt_secret, "anon"),
-        "SUPABASE_SERVICE_ROLE_KEY": _jwt(jwt_secret, "service_role"),
-        "SUPABASE_SECRET_KEY_BASE": secrets.token_hex(64),
-        "SUPABASE_VAULT_ENC_KEY": secrets.token_hex(16),
-        "SUPABASE_PG_META_CRYPTO_KEY": secrets.token_hex(32),
-        "SUPABASE_POSTGRES_PASSWORD": secrets.token_urlsafe(24),
-        "SUPABASE_DASHBOARD_USERNAME": "admin",
-        "SUPABASE_DASHBOARD_PASSWORD": secrets.token_urlsafe(24),
-        "SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN": secrets.token_hex(16),
-        "SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN": secrets.token_hex(32),
-    })
+    file_env_append_as_real_user(
+        app_path / ".wex" / ".env",
+        {
+            "SUPABASE_JWT_SECRET": jwt_secret,
+            "SUPABASE_ANON_KEY": _jwt(jwt_secret, "anon"),
+            "SUPABASE_SERVICE_ROLE_KEY": _jwt(jwt_secret, "service_role"),
+            "SUPABASE_SECRET_KEY_BASE": secrets.token_hex(64),
+            "SUPABASE_VAULT_ENC_KEY": secrets.token_hex(16),
+            "SUPABASE_PG_META_CRYPTO_KEY": secrets.token_hex(32),
+            "SUPABASE_POSTGRES_PASSWORD": secrets.token_urlsafe(24),
+            "SUPABASE_DASHBOARD_USERNAME": "admin",
+            "SUPABASE_DASHBOARD_PASSWORD": secrets.token_urlsafe(24),
+            "SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN": secrets.token_hex(16),
+            "SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN": secrets.token_hex(32),
+        },
+    )
 
     # Fetch official Supabase config files
     supabase_config_path = app_path / "supabase" / "config"
     context.io.log("Fetching official Supabase config files from GitHub...")
 
-    base_url = "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes"
+    base_url = (
+        "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes"
+    )
     files_to_fetch = {
         "api/kong.yml": supabase_config_path / "api" / "kong.yml",
         "api/kong-entrypoint.sh": supabase_config_path / "api" / "kong-entrypoint.sh",
@@ -78,7 +111,9 @@ def supabase__service__install(
     for remote_path, local_path in files_to_fetch.items():
         file_mkdir_as_real_user(local_path.parent)
         url = f"{base_url}/{remote_path}"
-        result = subprocess.run(["curl", "-sSfL", url, "-o", str(local_path)], capture_output=True)
+        result = subprocess.run(
+            ["curl", "-sSfL", url, "-o", str(local_path)], capture_output=True
+        )
         if result.returncode != 0:
             context.io.log(f"Warning: could not fetch {remote_path}")
         else:

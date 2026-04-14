@@ -11,21 +11,44 @@ class AppService(BaseAppService):
 
         return {
             "children": [
-                {"name": "supabase", "type": d, "should_exist": True, "children": [
-                    {"name": "db", "type": d, "should_exist": True, "children": [
-                        {"name": "data", "type": d, "should_exist": True,
-                         "mode": {"owner": "999:999", "permissions": "750", "recursive": True}},
-                        {"name": "config", "type": d, "should_exist": True},
-                    ]},
-                    {"name": "storage", "type": d, "should_exist": True},
-                    {"name": "functions", "type": d, "should_exist": True},
-                    {"name": "snippets", "type": d, "should_exist": True},
-                    {"name": "config", "type": d, "should_exist": True, "children": [
-                        {"name": "api", "type": d, "should_exist": True},
-                        {"name": "db", "type": d, "should_exist": True},
-                        {"name": "logs", "type": d, "should_exist": True},
-                        {"name": "pooler", "type": d, "should_exist": True},
-                    ]},
-                ]},
+                {
+                    "name": "supabase",
+                    "type": d,
+                    "should_exist": True,
+                    "children": [
+                        {
+                            "name": "db",
+                            "type": d,
+                            "should_exist": True,
+                            "children": [
+                                {
+                                    "name": "data",
+                                    "type": d,
+                                    "should_exist": True,
+                                    "mode": {
+                                        "owner": "999:999",
+                                        "permissions": "750",
+                                        "recursive": True,
+                                    },
+                                },
+                                {"name": "config", "type": d, "should_exist": True},
+                            ],
+                        },
+                        {"name": "storage", "type": d, "should_exist": True},
+                        {"name": "functions", "type": d, "should_exist": True},
+                        {"name": "snippets", "type": d, "should_exist": True},
+                        {
+                            "name": "config",
+                            "type": d,
+                            "should_exist": True,
+                            "children": [
+                                {"name": "api", "type": d, "should_exist": True},
+                                {"name": "db", "type": d, "should_exist": True},
+                                {"name": "logs", "type": d, "should_exist": True},
+                                {"name": "pooler", "type": d, "should_exist": True},
+                            ],
+                        },
+                    ],
+                },
             ]
         }
