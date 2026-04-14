@@ -11,7 +11,9 @@ if TYPE_CHECKING:
     from wexample_wex_core.context.execution_context import ExecutionContext
 
 
-@command(type=COMMAND_TYPE_SERVICE, description="Check if supabase kong gateway is ready")
+@command(
+    type=COMMAND_TYPE_SERVICE, description="Check if supabase kong gateway is ready"
+)
 def supabase__service__ready(
     context: ExecutionContext,
     service: AppService,

@@ -4,22 +4,51 @@ build-backend = "pdm.backend"
 
 [project]
 name = "wexample-wex-addon-services-platform"
-version = "0.0.1"
+version = "0.0.2"
 description = "Platform services (n8n, gitlab, jenkins...) for wex"
 authors = [{name = "weeger", email = "contact@wexample.com"}]
 requires-python = ">=3.10"
 classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Operating System :: OS Independent"]
 dependencies = [
+    "requests",
     "wexample-wex-addon-app>=1.0.0",
     "wexample-wex-core>=7.0.0",
-    "requests",
 ]
 
+[project.readme]
+file = "README.md"
+content-type = "text/markdown"
+
+[project.license]
+text = "MIT"
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+]
+
+[tool.setuptools.packages.find]
+include = ["*"]
+exclude = ["wexample_wex_addon_services_platform.testing*"]
+
+[tool.pdm]
+distribution = true
+
 [tool.pdm.build]
-includes = ["src/"]
+package-dir = "src"
+
+[[tool.pdm.build.packages]]
+include = "wexample_wex_addon_services_platform"
+from = "src"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+testpaths = ["tests"]
 
-[project.optional-dependencies]
-dev = ["pytest"]
+[tool.coverage.run]
+source = ["wexample_wex_addon_services_platform"]
+omit = ["*/tests/*", "*/.venv/*", "*/venv/*"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "def __repr__", "raise AssertionError", "raise NotImplementedError", "if __name__ == .__main__.:", "if TYPE_CHECKING:", "@abstractmethod"]

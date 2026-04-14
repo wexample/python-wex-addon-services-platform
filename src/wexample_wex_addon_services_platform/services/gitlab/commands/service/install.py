@@ -10,7 +10,9 @@ if TYPE_CHECKING:
     from wexample_wex_core.context.execution_context import ExecutionContext
 
 
-@command(type=COMMAND_TYPE_SERVICE, description="Configure gitlab service in app config")
+@command(
+    type=COMMAND_TYPE_SERVICE, description="Configure gitlab service in app config"
+)
 def gitlab__service__install(
     context: ExecutionContext,
     service: AppService,

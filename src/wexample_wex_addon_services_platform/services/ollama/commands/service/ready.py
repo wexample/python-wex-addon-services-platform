@@ -25,7 +25,14 @@ def ollama__service__ready(
     container_name = f"{app_project_name}_{service.name}"
 
     result = subprocess.run(
-        ["docker", "exec", container_name, "curl", "-sf", "http://localhost:11434/api/tags"],
+        [
+            "docker",
+            "exec",
+            container_name,
+            "curl",
+            "-sf",
+            "http://localhost:11434/api/tags",
+        ],
         capture_output=True,
     )
 
