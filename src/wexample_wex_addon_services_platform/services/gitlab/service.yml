@@ -1,8 +1,8 @@
 name: gitlab
 tags:
-  - platform
-  - scm
-dependencies:
-  - proxy
+- platform
+- scm
 docker:
   compose: docker/docker-compose.yml
+config:
+  proxy: true

@@ -1,8 +1,8 @@
 name: jenkins
 tags:
-  - platform
-  - ci
-dependencies:
-  - proxy
+- platform
+- ci
 docker:
   compose: docker/docker-compose.yml
+config:
+  proxy: true
