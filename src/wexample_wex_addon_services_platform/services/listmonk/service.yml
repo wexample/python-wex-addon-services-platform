@@ -1,9 +1,10 @@
 name: listmonk
 tags:
-  - platform
-  - marketing
+- platform
+- marketing
 dependencies:
-  - postgres
-  - proxy
+- postgres
 docker:
   compose: docker/docker-compose.yml
+config:
+  proxy: true
