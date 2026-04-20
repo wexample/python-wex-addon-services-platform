@@ -4,7 +4,7 @@ build-backend = "pdm.backend"
 
 [project]
 name = "wexample-wex-addon-services-platform"
-version = "7.0.2"
+version = "7.0.3"
 description = "Platform services (n8n, gitlab, jenkins...) for wex"
 authors = [{name = "weeger", email = "contact@wexample.com"}]
 requires-python = ">=3.10"
@@ -12,7 +12,7 @@ classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :
 dependencies = [
     "requests",
     "wexample-wex-addon-app>=9.3.0",
-    "wexample-wex-core>=14.0.0",
+    "wexample-wex-core>=14.1.0",
 ]
 
 [project.readme]
