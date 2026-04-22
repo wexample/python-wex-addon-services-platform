@@ -36,7 +36,7 @@ class AppService(BaseAppService):
                                     "type": d,
                                     "should_exist": True,
                                     "mode": {
-                                        "owner": "105:106",
+                                        "owner": "105:105",
                                         "permissions": "750",
                                         "recursive": True,
                                     },
