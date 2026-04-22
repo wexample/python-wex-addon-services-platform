@@ -12,13 +12,18 @@ if TYPE_CHECKING:
 _PSQL = ["psql", "-U", "postgres", "-d", "postgres"]
 
 
-@command(type=COMMAND_TYPE_SERVICE, description="Insert seed/fixture data into local Supabase (truncates first)")
+@command(
+    type=COMMAND_TYPE_SERVICE,
+    description="Insert seed/fixture data into local Supabase (truncates first)",
+)
 def supabase__db__seed(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
     io = context.io
-    app_addon = __import__("wexample_wex_addon_app.app_addon_manager", fromlist=["AppAddonManager"]).AppAddonManager.from_kernel(context.kernel)
+    app_addon = __import__(
+        "wexample_wex_addon_app.app_addon_manager", fromlist=["AppAddonManager"]
+    ).AppAddonManager.from_kernel(context.kernel)
 
     seed_path = service.app_workdir.get_path() / "supabase" / "seed.sql"
     if not seed_path.exists():

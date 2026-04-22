@@ -125,7 +125,10 @@ def supabase__service__install(
     if entrypoint.exists():
         entrypoint.chmod(0o755)
 
-    from wexample_wex_addon_services_platform.services.supabase.commands.service.setup import supabase__service__setup
+    from wexample_wex_addon_services_platform.services.supabase.commands.service.setup import (
+        supabase__service__setup,
+    )
+
     supabase__service__setup(context=context, service=service)
 
     context.io.log("Supabase install complete.")

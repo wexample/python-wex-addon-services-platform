@@ -18,12 +18,15 @@ create table if not exists _migrations (
 """
 
 
-@command(type=COMMAND_TYPE_SERVICE, description="Apply pending SQL migrations to local Supabase")
+@command(
+    type=COMMAND_TYPE_SERVICE,
+    description="Apply pending SQL migrations to local Supabase",
+)
 def supabase__db__migrate(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    from pathlib import Path
+    pass
 
     from wexample_wex_addon_app.app_addon_manager import AppAddonManager
 
@@ -56,7 +59,11 @@ def supabase__db__migrate(
         app_addon.docker_exec("supabase_db", _PSQL + ["-f", "/tmp/_migration.sql"])
         app_addon.docker_exec(
             "supabase_db",
-            _PSQL + ["-c", f"insert into _migrations (filename) values ('{migration.name}');"],
+            _PSQL
+            + [
+                "-c",
+                f"insert into _migrations (filename) values ('{migration.name}');",
+            ],
         )
 
     io.success(message=f"{len(pending)} migration(s) applied.")

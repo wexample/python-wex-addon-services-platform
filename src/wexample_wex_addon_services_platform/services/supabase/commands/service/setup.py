@@ -19,7 +19,10 @@ def supabase__service__setup(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    from wexample_helpers.helpers.file import file_chown_as_real_user, file_mkdir_as_real_user
+    from wexample_helpers.helpers.file import (
+        file_chown_as_real_user,
+        file_mkdir_as_real_user,
+    )
 
     db_config_path = service.app_workdir.get_path() / "supabase" / "db" / "config"
     file_mkdir_as_real_user(db_config_path)
