@@ -125,25 +125,10 @@ def supabase__service__install(
     if entrypoint.exists():
         entrypoint.chmod(0o755)
 
-    # Create empty postgres custom config files required by supabase/postgres image.
-    # The image's postgresql.conf includes these via `include =` directives —
-    # postgres will refuse to start if they are missing.
-    db_custom_config_path = app_path / "supabase" / "db" / "config"
-    file_mkdir_as_real_user(db_custom_config_path)
-    for conf_file in ["wal-g.conf", "read-replica.conf", "supautils.conf"]:
-        conf_path = db_custom_config_path / conf_file
-        if not conf_path.exists():
-            conf_path.touch()
-            file_chown_as_real_user(conf_path)
-            context.io.log(f"  ✓ db/config/{conf_file}")
+    from wexample_wex_addon_services_platform.services.supabase.commands.service.setup import (
+        supabase__service__setup,
+    )
 
-    # pgsodium_root.key must be pre-created so the postgres container can read it.
-    # The image's pgsodium_getkey.sh tries to write it if missing, but the mounted
-    # directory isn't writable by the container user — causing FATAL: invalid secret key.
-    pgsodium_key_path = db_custom_config_path / "pgsodium_root.key"
-    if not pgsodium_key_path.exists():
-        pgsodium_key_path.write_text(secrets.token_hex(32))
-        file_chown_as_real_user(pgsodium_key_path)
-        context.io.log("  ✓ db/config/pgsodium_root.key")
+    supabase__service__setup(context=context, service=service)
 
     context.io.log("Supabase install complete.")
