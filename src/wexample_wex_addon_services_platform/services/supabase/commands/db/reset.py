@@ -30,9 +30,9 @@ def supabase__db__reset(
 ) -> None:
     pass
 
-    from wexample_wex_addon_app.app_addon_manager import AppAddonManager
-    from wexample_filestate.item.abstract_item_target import AbstractItemTarget
     from wexample_filestate.enum.scopes import Scope
+    from wexample_filestate.item.abstract_item_target import AbstractItemTarget
+    from wexample_wex_addon_app.app_addon_manager import AppAddonManager
 
     io = context.io
     app_addon = AppAddonManager.from_kernel(context.kernel)
