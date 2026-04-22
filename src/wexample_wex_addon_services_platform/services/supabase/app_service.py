@@ -26,12 +26,21 @@ class AppService(BaseAppService):
                                     "type": d,
                                     "should_exist": True,
                                     "mode": {
-                                        "owner": "999:999",
+                                        "owner": "105:106",
                                         "permissions": "750",
                                         "recursive": True,
                                     },
                                 },
-                                {"name": "config", "type": d, "should_exist": True},
+                                {
+                                    "name": "config",
+                                    "type": d,
+                                    "should_exist": True,
+                                    "mode": {
+                                        "owner": "105:106",
+                                        "permissions": "750",
+                                        "recursive": True,
+                                    },
+                                },
                             ],
                         },
                         {"name": "storage", "type": d, "should_exist": True},
