@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from wexample_wex_core.context.execution_context import ExecutionContext
 
 
-
 @command(
     type=COMMAND_TYPE_SERVICE,
     description="Create required filesystem config for supabase/postgres container",
