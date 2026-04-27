@@ -11,8 +11,8 @@ requires-python = ">=3.10"
 classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Operating System :: OS Independent"]
 dependencies = [
     "requests",
-    "wexample-wex-addon-app>=9.7.0",
-    "wexample-wex-core>=15.4.0",
+    "wexample-wex-addon-app>=10.0.0",
+    "wexample-wex-core>=16.0.0",
 ]
 
 [project.readme]
