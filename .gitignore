@@ -57,3 +57,4 @@ htmlcov/
 # Editor and IDE settings
 .vscode/
 .idea/
+/.pdm-build/
