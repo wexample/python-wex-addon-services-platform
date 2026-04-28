@@ -12,6 +12,7 @@ class AppService(BaseAppService):
                 {
                     "name": "temporal",
                     "type": DiskItemType.DIRECTORY,
+                    "should_exist": True,
                     "children": [
                         {
                             "name": "db",
