@@ -18,7 +18,7 @@ class AppService(BaseAppService):
                             "name": ".gitignore",
                             "type": DiskItemType.FILE,
                             "should_exist": True,
-                            "should_contain_lines": ["db/"],
+                            "should_contain_lines": ["/db/"],
                         },
                         {
                             "name": "db",
