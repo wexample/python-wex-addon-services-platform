@@ -1,0 +1,6 @@
+name: temporal
+tags:
+  - platform
+  - workflow
+docker:
+  compose: docker/docker-compose.yml
