@@ -15,6 +15,12 @@ class AppService(BaseAppService):
                     "should_exist": True,
                     "children": [
                         {
+                            "name": ".gitignore",
+                            "type": DiskItemType.FILE,
+                            "should_exist": True,
+                            "should_contain_lines": ["db/"],
+                        },
+                        {
                             "name": "db",
                             "type": DiskItemType.DIRECTORY,
                             "should_exist": True,
