@@ -16,24 +16,24 @@ def n8n__service__ready(
     context: ExecutionContext,
     service: AppService,
 ) -> BooleanResponse:
-    import subprocess
+    import ssl
+    import urllib.request
 
     from wexample_app.response.boolean_response import BooleanResponse
 
-    runtime = service.app_workdir.get_runtime_config()
-    app_project_name = runtime.search("app.project_name").get_str()
-    container_name = f"{app_project_name}_{service.name}"
+    ssl_ctx = ssl.create_default_context()
+    ssl_ctx.check_hostname = False
+    ssl_ctx.verify_mode = ssl.CERT_NONE
 
-    result = subprocess.run(
-        [
-            "docker",
-            "exec",
-            container_name,
-            "curl",
-            "-sf",
-            "http://localhost:5678/healthz",
-        ],
-        capture_output=True,
-    )
+    for scheme in ("http", "https"):
+        try:
+            with urllib.request.urlopen(
+                f"{scheme}://localhost:5678/healthz",
+                timeout=2,
+                context=ssl_ctx if scheme == "https" else None,
+            ):
+                return BooleanResponse(kernel=context.kernel, content=True)
+        except Exception:
+            continue
 
-    return BooleanResponse(kernel=context.kernel, content=result.returncode == 0)
+    return BooleanResponse(kernel=context.kernel, content=False)

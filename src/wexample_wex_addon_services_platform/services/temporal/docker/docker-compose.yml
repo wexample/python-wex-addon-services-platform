@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${TEMPORAL_DB_USER:-temporal}
       POSTGRES_PASSWORD: ${TEMPORAL_DB_PASSWORD}
     volumes:
-      - ${APP_SETUP_PATH}temporal/db:/var/lib/postgresql/data
+      - ${APP_PATH}temporal/db:/var/lib/postgresql/data
     networks:
       wex_net:
         aliases:
