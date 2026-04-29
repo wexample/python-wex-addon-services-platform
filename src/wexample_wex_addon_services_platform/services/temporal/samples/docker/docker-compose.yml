@@ -1,0 +1,13 @@
+services:
+  temporal_db:
+    extends:
+      file: ${SERVICE_TEMPORAL_COMPOSE}
+      service: temporal_db
+  temporal:
+    extends:
+      file: ${SERVICE_TEMPORAL_COMPOSE}
+      service: temporal
+  temporal_ui:
+    extends:
+      file: ${SERVICE_TEMPORAL_COMPOSE}
+      service: temporal_ui

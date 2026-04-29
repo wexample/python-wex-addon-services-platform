@@ -1,0 +1,16 @@
+name: temporal
+tags:
+  - platform
+  - workflow
+docker:
+  compose: docker/docker-compose.yml
+vars:
+  TEMPORAL_DB_NAME:
+    default: "temporal"
+    description: "Temporal database name"
+  TEMPORAL_DB_USER:
+    default: "temporal"
+    description: "Temporal database user"
+  TEMPORAL_DB_PASSWORD:
+    required: true
+    description: "Temporal database password"
