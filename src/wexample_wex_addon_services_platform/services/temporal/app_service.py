@@ -25,7 +25,6 @@ class AppService(BaseAppService):
                             "type": DiskItemType.DIRECTORY,
                             "should_exist": True,
                             "mode": {
-                                "owner": "999:999",
                                 "permissions": "750",
                                 "recursive": True,
                             },
