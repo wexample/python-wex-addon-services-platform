@@ -1,7 +1,7 @@
 name: n8n
 tags:
-- platform
-- automation
+  - platform
+  - automation
 docker:
   compose: docker/docker-compose.yml
 config:
@@ -13,3 +13,6 @@ vars:
   SERVICE_N8N_BASIC_AUTH_PASSWORD:
     required: true
     description: "n8n basic auth password"
+install_config:
+  "service.{{ name }}.basic_auth.user": "admin"
+  "service.{{ name }}.basic_auth.password": "{{ token() }}"

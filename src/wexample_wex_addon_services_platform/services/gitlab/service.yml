@@ -1,8 +1,12 @@
 name: gitlab
 tags:
-- platform
-- scm
+  - platform
+  - scm
 docker:
   compose: docker/docker-compose.yml
 config:
   proxy: true
+install_config:
+  "service.{{ name }}.host": "{{ app_name }}_{{ name }}"
+  "service.{{ name }}.port": 80
+  "service.{{ name }}.port_ssh": 4567
