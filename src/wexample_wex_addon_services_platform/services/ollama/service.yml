@@ -4,3 +4,6 @@ tags:
   - ai
 docker:
   compose: docker/docker-compose.yml
+install_config:
+  "service.{{ name }}.host": "{{ app_name }}_{{ name }}"
+  "service.{{ name }}.port": 11434

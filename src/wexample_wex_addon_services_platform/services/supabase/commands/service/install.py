@@ -66,12 +66,14 @@ def supabase__service__install(
         )
         return f"{header}.{payload}.{sig}"
 
+    from wexample_app.const.globals import APP_PATH_ENV
+
     app_path = service.app_workdir.get_path()
     jwt_secret = secrets.token_hex(32)
 
     # Generate secrets and write to .env (gitignored)
     file_env_append_as_real_user(
-        app_path / ".wex" / ".env",
+        app_path / APP_PATH_ENV,
         {
             "SUPABASE_JWT_SECRET": jwt_secret,
             "SUPABASE_ANON_KEY": _jwt(jwt_secret, "anon"),
