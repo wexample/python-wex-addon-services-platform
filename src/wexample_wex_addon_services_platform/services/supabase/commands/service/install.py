@@ -28,7 +28,6 @@ def supabase__service__install(
 
     from wexample_helpers.helpers.file import (
         file_chown_as_real_user,
-        file_env_append_as_real_user,
         file_mkdir_as_real_user,
     )
 
@@ -66,14 +65,10 @@ def supabase__service__install(
         )
         return f"{header}.{payload}.{sig}"
 
-    from wexample_app.const.globals import APP_PATH_ENV
-
     app_path = service.app_workdir.get_path()
     jwt_secret = secrets.token_hex(32)
 
-    # Generate secrets and write to .env (gitignored)
-    file_env_append_as_real_user(
-        app_path / APP_PATH_ENV,
+    service.app_workdir.set_env_parameters(
         {
             "SUPABASE_JWT_SECRET": jwt_secret,
             "SUPABASE_ANON_KEY": _jwt(jwt_secret, "anon"),
@@ -86,7 +81,7 @@ def supabase__service__install(
             "SUPABASE_DASHBOARD_PASSWORD": secrets.token_urlsafe(24),
             "SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN": secrets.token_hex(16),
             "SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN": secrets.token_hex(32),
-        },
+        }
     )
 
     # Fetch official Supabase config files
