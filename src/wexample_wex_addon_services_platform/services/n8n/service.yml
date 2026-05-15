@@ -9,10 +9,11 @@ config:
 vars:
   SERVICE_N8N_BASIC_AUTH_USER:
     required: true
+    default: "admin"
     description: "n8n basic auth username"
   SERVICE_N8N_BASIC_AUTH_PASSWORD:
-    required: true
-    description: "n8n basic auth password"
+    generated: token
+    description: "n8n basic auth password (auto-generated)"
 install_config:
-  "service.{{ name }}.basic_auth.user": "admin"
-  "service.{{ name }}.basic_auth.password": "{{ token() }}"
+  "service.{{ name }}.basic_auth.user": "${SERVICE_N8N_BASIC_AUTH_USER}"
+  "service.{{ name }}.basic_auth.password": "${SERVICE_N8N_BASIC_AUTH_PASSWORD}"
