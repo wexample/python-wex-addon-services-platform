@@ -4,4 +4,4 @@ domains: []
 global:
   name: wex_addon_services_platform
   type: app
-  version: 9.1.2
+  version: 9.1.3
