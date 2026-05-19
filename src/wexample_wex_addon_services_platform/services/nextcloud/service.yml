@@ -1,8 +1,8 @@
 name: nextcloud
 tags:
-- platform
-- storage
+  - platform
+  - storage
+dependencies:
+  - proxy
 docker:
   compose: docker/docker-compose.yml
-config:
-  proxy: true

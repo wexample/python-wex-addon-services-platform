@@ -1,15 +1,8 @@
 name: rabbitmq
 tags:
-- platform
-- messaging
+  - platform
+  - messaging
+dependencies:
+  - proxy
 docker:
   compose: docker/docker-compose.yml
-config:
-  proxy: true
-vars:
-  SERVICE_RABBITMQ_USER:
-    required: true
-    description: "RabbitMQ default user"
-  SERVICE_RABBITMQ_PASSWORD:
-    required: true
-    description: "RabbitMQ default password"
