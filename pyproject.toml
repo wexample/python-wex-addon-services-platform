@@ -4,7 +4,7 @@ build-backend = "pdm.backend"
 
 [project]
 name = "wexample-wex-addon-services-platform"
-version = "1.0.0"
+version = "2.0.0"
 description = "Platform services (n8n, gitlab, jenkins...) for wex"
 authors = [{name = "weeger", email = "contact@wexample.com"}]
 requires-python = ">=3.10"
