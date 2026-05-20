@@ -10,7 +10,15 @@ class AppService(BaseAppService):
         # n8n container runs as uid 1000 (node user)
         return {
             "children": [
-                {"name": "n8n", "type": DiskItemType.DIRECTORY, "should_exist": True,
-                 "mode": {"owner": "1000:1000", "permissions": "750", "recursive": True}},
+                {
+                    "name": "n8n",
+                    "type": DiskItemType.DIRECTORY,
+                    "should_exist": True,
+                    "mode": {
+                        "owner": "1000:1000",
+                        "permissions": "750",
+                        "recursive": True,
+                    },
+                },
             ]
         }

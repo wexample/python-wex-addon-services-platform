@@ -25,7 +25,14 @@ def nextcloud__service__ready(
     container_name = f"{app_project_name}_{service.name}"
 
     result = subprocess.run(
-        ["docker", "exec", container_name, "curl", "-sf", "http://localhost/status.php"],
+        [
+            "docker",
+            "exec",
+            container_name,
+            "curl",
+            "-sf",
+            "http://localhost/status.php",
+        ],
         capture_output=True,
     )
 

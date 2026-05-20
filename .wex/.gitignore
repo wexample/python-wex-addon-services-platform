@@ -1,2 +1,5 @@
 .env
 tmp/
+/.env
+/tmp/
+/local/

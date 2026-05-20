@@ -25,7 +25,14 @@ def n8n__service__ready(
     container_name = f"{app_project_name}_{service.name}"
 
     result = subprocess.run(
-        ["docker", "exec", container_name, "curl", "-sf", "http://localhost:5678/healthz"],
+        [
+            "docker",
+            "exec",
+            container_name,
+            "curl",
+            "-sf",
+            "http://localhost:5678/healthz",
+        ],
         capture_output=True,
     )
 
