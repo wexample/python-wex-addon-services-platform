@@ -4,6 +4,11 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_db
     image: supabase/postgres:15.8.1.085
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     environment:
       POSTGRES_HOST: /var/run/postgresql
       PGPORT: ${SUPABASE_POSTGRES_PORT:-5432}
@@ -39,9 +44,14 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_analytics
     image: supabase/logflare:1.36.1
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "http://localhost:4000/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 10
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
     environment:
       LOGFLARE_NODE_HOST: 127.0.0.1
       DB_USERNAME: supabase_admin
@@ -66,9 +76,15 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_studio
     image: supabase/studio:2026.04.08-sha-205cbe7
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/platform/profile').then((r) => {if (r.status !== 200) throw new Error(r.status)})"]
+      timeout: 10s
+      interval: 5s
+      retries: 10
+      start_period: 30s
     depends_on:
       supabase_analytics:
-        condition: service_started
+        condition: service_healthy
     environment:
       HOSTNAME: "0.0.0.0"
       STUDIO_PG_META_URL: http://supabase_meta:8080
@@ -102,9 +118,14 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_kong
     image: kong/kong:3.9.1
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     depends_on:
       supabase_studio:
-        condition: service_started
+        condition: service_healthy
     expose:
       - 8000
     environment:
@@ -135,9 +156,14 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_auth
     image: supabase/gotrue:v2.186.0
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
@@ -178,7 +204,7 @@ services:
     restart: unless-stopped
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
     environment:
       PGRST_DB_URI: postgres://authenticator:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}
       PGRST_DB_SCHEMAS: ${SUPABASE_PGRST_DB_SCHEMAS:-public,storage,graphql_public}
@@ -196,9 +222,15 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_realtime
     image: supabase/realtime:v2.76.5
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer ${SUPABASE_ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"]
+      timeout: 5s
+      interval: 30s
+      retries: 3
+      start_period: 10s
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
     environment:
       PORT: 4000
       DB_HOST: ${SUPABASE_POSTGRES_HOST:-supabase_db}
@@ -227,9 +259,15 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_storage
     image: supabase/storage-api:v1.48.26
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
       supabase_rest:
         condition: service_started
       supabase_imgproxy:
@@ -263,6 +301,11 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_imgproxy
     image: darthsim/imgproxy:v3.30.1
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
     environment:
       IMGPROXY_BIND: ":5001"
       IMGPROXY_LOCAL_FILESYSTEM_ROOT: /
@@ -282,7 +325,7 @@ services:
     restart: unless-stopped
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
     environment:
       PG_META_PORT: 8080
       PG_META_DB_HOST: ${SUPABASE_POSTGRES_HOST:-supabase_db}
@@ -302,7 +345,7 @@ services:
     restart: unless-stopped
     depends_on:
       supabase_kong:
-        condition: service_started
+        condition: service_healthy
     environment:
       JWT_SECRET: ${SUPABASE_JWT_SECRET}
       SUPABASE_URL: http://supabase_kong:8000
@@ -323,6 +366,11 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_vector
     image: timberio/vector:0.53.0-alpine
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9001/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 3
     environment:
       LOGFLARE_PUBLIC_ACCESS_TOKEN: ${SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN}
     volumes:
@@ -340,9 +388,15 @@ services:
     container_name: ${APP_PROJECT_NAME}_supabase_pooler
     image: supabase/supavisor:2.7.4
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sSfL", "--head", "-o", "/dev/null", "http://127.0.0.1:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     depends_on:
       supabase_db:
-        condition: service_started
+        condition: service_healthy
     ports:
       - ${SUPABASE_POSTGRES_PORT:-5432}:5432
       - ${SUPABASE_POOLER_PROXY_PORT_TRANSACTION:-6543}:6543

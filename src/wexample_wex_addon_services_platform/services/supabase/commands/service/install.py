@@ -28,6 +28,7 @@ def supabase__service__install(
 
     from wexample_helpers.helpers.file import (
         file_chown_as_real_user,
+        file_env_append_as_real_user,
         file_mkdir_as_real_user,
     )
 
@@ -68,7 +69,9 @@ def supabase__service__install(
     app_path = service.app_workdir.get_path()
     jwt_secret = secrets.token_hex(32)
 
-    service.app_workdir.set_env_parameters(
+    # Generate secrets and write to .env (gitignored)
+    file_env_append_as_real_user(
+        app_path / ".wex" / ".env",
         {
             "SUPABASE_JWT_SECRET": jwt_secret,
             "SUPABASE_ANON_KEY": _jwt(jwt_secret, "anon"),
@@ -81,7 +84,7 @@ def supabase__service__install(
             "SUPABASE_DASHBOARD_PASSWORD": secrets.token_urlsafe(24),
             "SUPABASE_LOGFLARE_PUBLIC_ACCESS_TOKEN": secrets.token_hex(16),
             "SUPABASE_LOGFLARE_PRIVATE_ACCESS_TOKEN": secrets.token_hex(32),
-        }
+        },
     )
 
     # Fetch official Supabase config files
@@ -122,12 +125,25 @@ def supabase__service__install(
     if entrypoint.exists():
         entrypoint.chmod(0o755)
 
-    context.kernel.execute_kernel_command(
-        context.kernel._get_command_request_class()(
-            kernel=context.kernel,
-            name="@supabase::service/setup",
-            arguments={"app_path": str(service.app_workdir.get_path())},
-        )
-    )
+    # Create empty postgres custom config files required by supabase/postgres image.
+    # The image's postgresql.conf includes these via `include =` directives —
+    # postgres will refuse to start if they are missing.
+    db_custom_config_path = app_path / "supabase" / "db" / "config"
+    file_mkdir_as_real_user(db_custom_config_path)
+    for conf_file in ["wal-g.conf", "read-replica.conf", "supautils.conf"]:
+        conf_path = db_custom_config_path / conf_file
+        if not conf_path.exists():
+            conf_path.touch()
+            file_chown_as_real_user(conf_path)
+            context.io.log(f"  ✓ db/config/{conf_file}")
+
+    # pgsodium_root.key must be pre-created so the postgres container can read it.
+    # The image's pgsodium_getkey.sh tries to write it if missing, but the mounted
+    # directory isn't writable by the container user — causing FATAL: invalid secret key.
+    pgsodium_key_path = db_custom_config_path / "pgsodium_root.key"
+    if not pgsodium_key_path.exists():
+        pgsodium_key_path.write_text(secrets.token_hex(32))
+        file_chown_as_real_user(pgsodium_key_path)
+        context.io.log("  ✓ db/config/pgsodium_root.key")
 
     context.io.log("Supabase install complete.")
