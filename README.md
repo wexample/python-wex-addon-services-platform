@@ -1,6 +1,6 @@
 # wex_addon_services_platform
 
-Version: 10.0.1
+Version: 10.0.2
 
 Platform services (n8n, gitlab, jenkins...) for wex
 
@@ -82,7 +82,7 @@ Visit the [Wexample Suite documentation](https://docs.wexample.com) for the comp
 
 - requests: 
 - wexample-wex-addon-app: >=18.0.0
-- wexample-wex-core: >=22.1.0
+- wexample-wex-core: >=22.2.0
 
 ## Versioning & Compatibility Policy
 
