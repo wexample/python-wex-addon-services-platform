@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-
 from wexample_wex_addon_app.service.app_service import AppService as BaseAppService
 
 
@@ -9,38 +7,10 @@ class AppService(BaseAppService):
     def get_workdir_contribution(self, workdir) -> dict:
         from wexample_filestate.const.disk import DiskItemType
 
-        def _build_openclaw_config(_) -> str:
-            config = workdir.get_config_file().read_config()
-            domain = config.search("domain").get_str_or_none()
-
-            allowed_origins = [
-                "http://localhost:18789",
-                "http://127.0.0.1:18789",
-            ]
-            if domain:
-                allowed_origins += [f"http://{domain}", f"https://{domain}"]
-
-            return (
-                json.dumps(
-                    {
-                        "gateway": {
-                            "mode": "local",
-                            "controlUi": {"allowedOrigins": allowed_origins},
-                            # RFC1918 — covers any docker bridge the wex-proxy
-                            # sidecar lands on without hard-coding a CIDR.
-                            "trustedProxies": [
-                                "10.0.0.0/8",
-                                "172.16.0.0/12",
-                                "192.168.0.0/16",
-                            ],
-                        }
-                    },
-                    indent=2,
-                )
-                + "\n"
-            )
-
-        # openclaw container runs as uid 1000 (node user, /home/node/*)
+        # openclaw container runs as uid 1000 (node user, /home/node/*).
+        # openclaw.json itself is created once at service::install time and
+        # then owned by the running container (tokens, paired devices,
+        # last-good snapshots). Filestate must NOT regenerate it.
         return {
             "children": [
                 {
@@ -66,14 +36,6 @@ class AppService(BaseAppService):
                             "name": "data",
                             "type": DiskItemType.DIRECTORY,
                             "should_exist": True,
-                            "children": [
-                                {
-                                    "name": "openclaw.json",
-                                    "type": DiskItemType.FILE,
-                                    "should_exist": True,
-                                    "content": _build_openclaw_config,
-                                },
-                            ],
                         },
                         {
                             "name": "secrets",
