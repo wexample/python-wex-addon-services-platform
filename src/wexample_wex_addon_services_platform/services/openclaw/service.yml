@@ -1,0 +1,8 @@
+name: openclaw
+tags:
+  - platform
+  - ai
+config:
+  proxy: true
+docker:
+  compose: docker/docker-compose.yml
