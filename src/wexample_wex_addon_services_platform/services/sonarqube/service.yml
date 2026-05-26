@@ -2,8 +2,9 @@ name: sonarqube
 tags:
   - platform
   - quality
+config:
+  proxy: true
 dependencies:
   - postgres
-  - proxy
 docker:
   compose: docker/docker-compose.yml

@@ -2,7 +2,7 @@ name: n8n
 tags:
   - platform
   - automation
-dependencies:
-  - proxy
+config:
+  proxy: true
 docker:
   compose: docker/docker-compose.yml

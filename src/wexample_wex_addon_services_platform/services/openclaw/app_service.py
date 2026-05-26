@@ -10,17 +10,32 @@ class AppService(BaseAppService):
         from wexample_filestate.const.disk import DiskItemType
 
         def _build_openclaw_config(_) -> str:
+            config = workdir.get_config_file().read_config()
+            try:
+                domain = config.search("domain").get_str()
+            except Exception:
+                domain = None
+
+            allowed_origins = [
+                "http://localhost:18789",
+                "http://127.0.0.1:18789",
+            ]
+            if domain:
+                allowed_origins += [f"http://{domain}", f"https://{domain}"]
+
             return (
                 json.dumps(
                     {
                         "gateway": {
                             "mode": "local",
-                            "controlUi": {
-                                "allowedOrigins": [
-                                    "http://localhost:18789",
-                                    "http://127.0.0.1:18789",
-                                ],
-                            },
+                            "controlUi": {"allowedOrigins": allowed_origins},
+                            # RFC1918 — covers any docker bridge the wex-proxy
+                            # sidecar lands on without hard-coding a CIDR.
+                            "trustedProxies": [
+                                "10.0.0.0/8",
+                                "172.16.0.0/12",
+                                "192.168.0.0/16",
+                            ],
                         }
                     },
                     indent=2,
@@ -41,6 +56,16 @@ class AppService(BaseAppService):
                         "recursive": True,
                     },
                     "children": [
+                        {
+                            "name": ".gitignore",
+                            "type": DiskItemType.FILE,
+                            "should_exist": True,
+                            "should_contain_lines": [
+                                "/data/*",
+                                "!/data/openclaw.json",
+                                "/secrets/",
+                            ],
+                        },
                         {
                             "name": "data",
                             "type": DiskItemType.DIRECTORY,
