@@ -11,10 +11,7 @@ class AppService(BaseAppService):
 
         def _build_openclaw_config(_) -> str:
             config = workdir.get_config_file().read_config()
-            try:
-                domain = config.search("domain").get_str()
-            except Exception:
-                domain = None
+            domain = config.search("domain").get_str_or_none()
 
             allowed_origins = [
                 "http://localhost:18789",
@@ -62,7 +59,6 @@ class AppService(BaseAppService):
                             "should_exist": True,
                             "should_contain_lines": [
                                 "/data/*",
-                                "!/data/openclaw.json",
                                 "/secrets/",
                             ],
                         },
