@@ -1,0 +1,16 @@
+services:
+  openclaw:
+    container_name: ${APP_PROJECT_NAME}_openclaw
+    image: ghcr.io/openclaw/openclaw:latest
+    ports:
+      - 18789:18789
+    environment:
+      - OPENCLAW_SKIP_ONBOARDING=1
+      - OPENCLAW_SANDBOX=0
+      - OPENCLAW_GATEWAY_TOKEN=${SERVICE_OPENCLAW_INIT_TOKEN}
+      - GENERIC_TIMEZONE=Europe/Paris
+    volumes:
+      - ${APP_PATH}openclaw/data:/home/node/.openclaw
+      - ${APP_PATH}openclaw/secrets:/home/node/.config/openclaw
+    networks:
+      - wex_net

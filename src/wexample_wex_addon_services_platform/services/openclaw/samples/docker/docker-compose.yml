@@ -1,0 +1,5 @@
+services:
+  openclaw:
+    extends:
+      file: ${SERVICE_OPENCLAW_COMPOSE}
+      service: openclaw
