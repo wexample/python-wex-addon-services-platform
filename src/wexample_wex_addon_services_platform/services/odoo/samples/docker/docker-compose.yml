@@ -1,0 +1,5 @@
+services:
+  odoo:
+    extends:
+      file: ${SERVICE_ODOO_COMPOSE}
+      service: odoo

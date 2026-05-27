@@ -1,0 +1,10 @@
+name: odoo
+tags:
+  - platform
+  - erp
+config:
+  proxy: true
+dependencies:
+  - postgres
+docker:
+  compose: docker/docker-compose.yml

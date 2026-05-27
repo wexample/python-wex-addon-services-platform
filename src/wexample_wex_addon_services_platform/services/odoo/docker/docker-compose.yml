@@ -1,0 +1,20 @@
+services:
+  odoo:
+    container_name: ${APP_PROJECT_NAME}_odoo
+    image: odoo:18.0
+    ports:
+      - 8069:8069
+    environment:
+      - VIRTUAL_HOST=${APP_DOMAINS_STRING}
+      - VIRTUAL_PORT=8069
+      - HOST=${SERVICE_POSTGRES_HOST}
+      - PORT=${SERVICE_POSTGRES_PORT}
+      - USER=${SERVICE_POSTGRES_USER}
+      - PASSWORD=${SERVICE_POSTGRES_PASSWORD}
+    volumes:
+      - ${APP_PATH}odoo/data:/var/lib/odoo
+      - ${APP_PATH}odoo/addons:/mnt/extra-addons
+      - ${APP_PATH}odoo/config/odoo.conf:/etc/odoo/odoo.conf:ro
+    command: ["odoo", "-i", "base", "--without-demo=all"]
+    networks:
+      - wex_net
