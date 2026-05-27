@@ -18,8 +18,6 @@ def odoo__service__install(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    import os
-
     from wexample_helpers.helpers.string import string_random_token
 
     app_name = service.app_workdir.get_config().search("global.name").get_str()
@@ -37,6 +35,14 @@ def odoo__service__install(
     config.set_by_path(f"service.{service.name}.db_name", db_name)
     config.set_by_path(f"service.{service.name}.master_passwd", master_passwd)
 
+    # Odoo's official image refuses to connect as the postgres superuser
+    # (`Using the database user 'postgres' is a security risk, aborting.`),
+    # so override the postgres service to bootstrap its data dir with an
+    # `odoo` superuser instead. Effective only if odoo is installed before
+    # postgres' first start — once postgres' data/ is initialized, the env
+    # var is ignored by the image.
+    config.set_by_path("service.postgres.user", "odoo")
+
     config_file.write_config(config)
     service.app_workdir.get_runtime_config(rebuild=True)
 
@@ -50,7 +56,9 @@ def odoo__service__install(
         pg_host = runtime.search("service.postgres.host").get_str_or_default("postgres")
         pg_port = runtime.search("service.postgres.port").get_int_or_default(5432)
         pg_user = runtime.search("service.postgres.user").get_str_or_default("postgres")
-        pg_password = runtime.search("service.postgres.password").get_str_or_none() or ""
+        pg_password = (
+            runtime.search("service.postgres.password").get_str_or_none() or ""
+        )
 
         conf_lines = [
             "[options]",
@@ -67,16 +75,7 @@ def odoo__service__install(
 
         conf_path.parent.mkdir(parents=True, exist_ok=True)
         conf_path.write_text("\n".join(conf_lines) + "\n")
-        conf_path.chmod(0o640)
-        try:
-            os.chown(conf_path, 101, 101)
-        except PermissionError:
-            context.io.warning(
-                f"Could not chown {conf_path} to 101:101 (run as root if needed)"
-            )
 
         context.io.log(f"Seeded {conf_path.name}")
 
-    context.io.log(
-        f"Configured odoo service for app '{app_name}' (db: {db_name})"
-    )
+    context.io.log(f"Configured odoo service for app '{app_name}' (db: {db_name})")

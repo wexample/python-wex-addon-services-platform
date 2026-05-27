@@ -7,7 +7,8 @@ class AppService(BaseAppService):
     def get_workdir_contribution(self, workdir) -> dict:
         from wexample_filestate.const.disk import DiskItemType
 
-        # odoo container runs as uid 101 (user `odoo` in the official image).
+        # odoo container runs as uid 100 / gid 101 (user `odoo` in the official
+        # image — yes, uid and gid differ).
         # odoo.conf is generated once at service::install time with credentials
         # and the master admin_passwd — do not regenerate it on subsequent runs.
         return {
@@ -17,7 +18,7 @@ class AppService(BaseAppService):
                     "type": DiskItemType.DIRECTORY,
                     "should_exist": True,
                     "mode": {
-                        "owner": "101:101",
+                        "owner": "100:101",
                         "permissions": "750",
                         "recursive": True,
                     },
