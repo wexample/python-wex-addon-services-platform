@@ -5,3 +5,7 @@ services:
     extends:
       file: ${SERVICE_DEFAULT_COMPOSE}
       service: default
+    networks:
+      wex_net:
+        aliases:
+          - ${APP_NAME}_ollama
