@@ -27,9 +27,7 @@ def openclaw__service__setup(
     if json_path.exists():
         return
 
-    domain = (
-        service.app_workdir.get_config().search("domain").get_str_or_none()
-    )
+    domain = service.app_workdir.get_config().search("domain").get_str_or_none()
     allowed_origins = [
         "http://localhost:18789",
         "http://127.0.0.1:18789",
