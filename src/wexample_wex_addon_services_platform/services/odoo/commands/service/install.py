@@ -46,36 +46,4 @@ def odoo__service__install(
     config_file.write_config(config)
     service.app_workdir.get_runtime_config(rebuild=True)
 
-    # Seed odoo.conf once. It carries the DB credentials and the master
-    # admin_passwd used by the UI to create/duplicate/drop databases.
-    # Subsequent runs must not regenerate it — rotating master_passwd would
-    # lock out the existing UI sessions and any tooling that uses it.
-    conf_path = service.app_workdir.get_path() / "odoo" / "config" / "odoo.conf"
-    if not conf_path.exists():
-        runtime = service.app_workdir.get_runtime_config()
-        pg_host = runtime.search("service.postgres.host").get_str_or_default("postgres")
-        pg_port = runtime.search("service.postgres.port").get_int_or_default(5432)
-        pg_user = runtime.search("service.postgres.user").get_str_or_default("postgres")
-        pg_password = (
-            runtime.search("service.postgres.password").get_str_or_none() or ""
-        )
-
-        conf_lines = [
-            "[options]",
-            f"admin_passwd = {master_passwd}",
-            f"db_host = {pg_host}",
-            f"db_port = {pg_port}",
-            f"db_user = {pg_user}",
-            f"db_password = {pg_password}",
-            f"db_name = {db_name}",
-            "list_db = True",
-            "proxy_mode = True",
-            "addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons",
-        ]
-
-        conf_path.parent.mkdir(parents=True, exist_ok=True)
-        conf_path.write_text("\n".join(conf_lines) + "\n")
-
-        context.io.log(f"Seeded {conf_path.name}")
-
     context.io.log(f"Configured odoo service for app '{app_name}' (db: {db_name})")
