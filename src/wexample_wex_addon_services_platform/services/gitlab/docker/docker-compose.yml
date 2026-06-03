@@ -11,10 +11,17 @@ services:
       - ${APP_PATH}gitlab/logs:/var/log/gitlab
       - ${APP_PATH}gitlab/data:/var/opt/gitlab
     environment:
-      - VIRTUAL_HOST=${APP_DOMAINS_STRING}
-      - SMTP_DOMAIN=${APP_DOMAIN}
-      - VIRTUAL_PORT=80
-      - GITLAB_SHELL_SSH_PORT=4567
+      VIRTUAL_HOST: ${APP_DOMAINS_STRING}
+      SMTP_DOMAIN: ${APP_DOMAIN}
+      VIRTUAL_PORT: "80"
+      GITLAB_SHELL_SSH_PORT: "4567"
+      # Discourage search-engine indexing: GitLab has no admin toggle for this
+      # (open since feature requests gitlab-org/gitlab#362815 and
+      # gitlab-org/charts/gitlab#2626), so inject an nginx `X-Robots-Tag` on
+      # every response — stronger than robots.txt for de-indexing existing
+      # pages already crawled by Google.
+      GITLAB_OMNIBUS_CONFIG: |
+        nginx['custom_gitlab_server_config'] = "add_header X-Robots-Tag 'noindex, nofollow' always;"
     extends:
       file: ${SERVICE_DEFAULT_COMPOSE}
       service: default
