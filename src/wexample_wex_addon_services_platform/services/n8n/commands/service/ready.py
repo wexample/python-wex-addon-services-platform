@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from wexample_cli.decorator.command import command
+from wexample_cli.const.tags import AudienceTag, EffectTag, ScopeTag
+from wexample_wex_addon_services_platform.const.tags import DomainTag
 from wexample_wex_core.const.globals import COMMAND_TYPE_SERVICE
 
 if TYPE_CHECKING:
@@ -11,7 +13,19 @@ if TYPE_CHECKING:
     from wexample_wex_addon_app.service.app_service import AppService
 
 
-@command(type=COMMAND_TYPE_SERVICE, description="Check if n8n service is ready")
+@command(type=COMMAND_TYPE_SERVICE, description="Check if n8n service is ready",
+    tags=[
+        DomainTag.AUTOMATION,
+        DomainTag.SERVICE,
+        EffectTag.IDEMPOTENT,
+        EffectTag.NETWORK_CALL,
+        EffectTag.READ_ONLY,
+        EffectTag.SUBPROCESS_SPAWN,
+        AudienceTag.AGENT_SAFE,
+        ScopeTag.APP,
+        ScopeTag.LOCAL,
+    ],
+)
 def n8n__service__ready(
     context: ExecutionContext,
     service: AppService,
