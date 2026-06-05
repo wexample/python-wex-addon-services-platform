@@ -4,6 +4,8 @@ import json
 from typing import TYPE_CHECKING
 
 from wexample_cli.decorator.command import command
+from wexample_cli.const.tags import AudienceTag, EffectTag, ScopeTag
+from wexample_wex_addon_services_platform.const.tags import DomainTag
 from wexample_wex_core.const.globals import COMMAND_TYPE_SERVICE
 
 if TYPE_CHECKING:
@@ -14,6 +16,15 @@ if TYPE_CHECKING:
 @command(
     type=COMMAND_TYPE_SERVICE,
     description="Seed openclaw.json with gateway config",
+    tags=[
+        DomainTag.AI,
+        DomainTag.SERVICE,
+        EffectTag.NETWORK_CALL,
+        EffectTag.WRITE,
+        AudienceTag.AGENT_SAFE,
+        ScopeTag.APP,
+        ScopeTag.LOCAL,
+    ],
 )
 def openclaw__service__setup(
     context: ExecutionContext,
