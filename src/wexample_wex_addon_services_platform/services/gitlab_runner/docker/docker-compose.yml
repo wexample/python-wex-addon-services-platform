@@ -1,7 +1,7 @@
 services:
   gitlab_runner:
     container_name: ${APP_PROJECT_NAME}_gitlab_runner
-    image: gitlab/gitlab-runner:latest
+    image: gitlab/gitlab-runner:v19.0.1
     volumes:
       # config.toml holds all registered [[runners]] (tokens, executor,
       # privileged flag, ...). Versioned in the app repo so the same set of
