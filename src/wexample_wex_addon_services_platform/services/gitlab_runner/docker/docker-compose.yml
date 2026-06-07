@@ -1,0 +1,22 @@
+services:
+  gitlab_runner:
+    container_name: ${APP_PROJECT_NAME}_gitlab_runner
+    image: gitlab/gitlab-runner:latest
+    volumes:
+      # config.toml holds all registered [[runners]] (tokens, executor,
+      # privileged flag, ...). Versioned in the app repo so the same set of
+      # runners can be deployed to multiple machines.
+      - ${APP_PATH}config:/etc/gitlab-runner
+      # Required for the docker executor — jobs spawn sibling containers via
+      # the host docker daemon, not docker-in-docker.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Mount /var/www so runners can clone/build inside paths the host
+      # already manages (matches the v5 setup on the existing servers).
+      - /var/www:/var/www
+    extends:
+      file: ${SERVICE_DEFAULT_COMPOSE}
+      service: default
+    networks:
+      wex_net:
+        aliases:
+          - ${APP_NAME}_gitlab_runner

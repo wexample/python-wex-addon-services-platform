@@ -1,0 +1,6 @@
+name: gitlab_runner
+tags:
+  - platform
+  - ci
+docker:
+  compose: docker/docker-compose.yml

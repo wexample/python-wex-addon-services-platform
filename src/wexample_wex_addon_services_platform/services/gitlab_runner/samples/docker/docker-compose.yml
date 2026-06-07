@@ -1,0 +1,5 @@
+services:
+  gitlab_runner:
+    extends:
+      file: ${SERVICE_GITLAB_RUNNER_COMPOSE}
+      service: gitlab_runner
