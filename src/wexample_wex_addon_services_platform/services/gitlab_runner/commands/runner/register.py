@@ -51,6 +51,26 @@ if TYPE_CHECKING:
     required=False,
     description="Run docker executor in privileged mode (needed for dind builds)",
 )
+@option(
+    name="docker_auth_user",
+    type=str,
+    required=False,
+    description="Username for the GitLab Docker registry (sets DOCKER_AUTH_CONFIG)",
+)
+@option(
+    name="docker_auth_password",
+    type=str,
+    required=False,
+    description="Password/PAT for the GitLab Docker registry (sets DOCKER_AUTH_CONFIG). "
+    "Prefer passing via env var, e.g. --docker-auth-password=$GITLAB_REGISTRY_PAT",
+)
+@option(
+    name="docker_auth_registry",
+    type=str,
+    required=False,
+    description="Docker registry host (defaults: derived from --url, e.g. "
+    "gitlab-docker.example.com)",
+)
 @command(
     type=COMMAND_TYPE_SERVICE,
     description="Register a new [[runners]] entry against a GitLab instance",
@@ -64,8 +84,14 @@ def gitlab_runner__runner__register(
     executor: str = "docker",
     image: str = "alpine:latest",
     privileged: bool = False,
+    docker_auth_user: str | None = None,
+    docker_auth_password: str | None = None,
+    docker_auth_registry: str | None = None,
 ) -> None:
+    import base64
+    import json
     import subprocess
+    from urllib.parse import urlparse
 
     runtime = service.app_workdir.get_runtime_config()
     app_project_name = runtime.search("app.project_name").get_str()
@@ -99,6 +125,28 @@ def gitlab_runner__runner__register(
             "--docker-volumes",
             "/var/www:/var/www",
         ]
+
+    # Docker registry auth: when provided, build a DOCKER_AUTH_CONFIG env var
+    # that gitlab-runner will inject as a `environment = [...]` line into the
+    # new [[runners]] block, so CI jobs can pull private images from the
+    # GitLab Docker registry without having to docker login at runtime.
+    if docker_auth_user and docker_auth_password:
+        registry = docker_auth_registry
+        if not registry:
+            host = urlparse(url).hostname or ""
+            # GitLab Omnibus convention: gitlab.example.com hosts its docker
+            # registry at registry.example.com. Override with the option if
+            # your install differs.
+            parts = host.split(".", 1)
+            registry = (
+                f"gitlab-docker.{parts[1]}" if len(parts) == 2 else f"docker.{host}"
+            )
+
+        auth_b64 = base64.b64encode(
+            f"{docker_auth_user}:{docker_auth_password}".encode()
+        ).decode()
+        auth_payload = json.dumps({"auths": {registry: {"auth": auth_b64}}})
+        cmd += ["--env", f"DOCKER_AUTH_CONFIG={auth_payload}"]
 
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:

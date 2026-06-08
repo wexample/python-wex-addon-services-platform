@@ -1,0 +1,4 @@
+# config.toml is generated locally per-server by `wex app/start` and
+# `wex @gitlab-runner::runner/register` and carries secrets (runner tokens,
+# DOCKER_AUTH_CONFIG, ...). Never commit it.
+config.toml
