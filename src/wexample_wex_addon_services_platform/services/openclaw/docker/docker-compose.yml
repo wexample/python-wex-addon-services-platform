@@ -1,5 +1,6 @@
 services:
   openclaw:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_openclaw
     image: ghcr.io/openclaw/openclaw:latest
     ports:

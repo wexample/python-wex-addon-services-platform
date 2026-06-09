@@ -1,5 +1,6 @@
 services:
   gitlab_runner:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_gitlab_runner
     image: gitlab/gitlab-runner:v19.0.1
     volumes:

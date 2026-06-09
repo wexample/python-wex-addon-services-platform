@@ -1,5 +1,6 @@
 services:
   ollama:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_ollama
     image: ollama/ollama:latest
     extends:

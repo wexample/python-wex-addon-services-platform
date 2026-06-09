@@ -1,5 +1,6 @@
 services:
   listmonk:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_LISTMONK_COMPOSE}
       service: listmonk

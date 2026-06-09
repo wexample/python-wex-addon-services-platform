@@ -1,5 +1,6 @@
 services:
   odoo:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_ODOO_COMPOSE}
       service: odoo

@@ -1,5 +1,6 @@
 services:
   gitlab:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_GITLAB_COMPOSE}
       service: gitlab

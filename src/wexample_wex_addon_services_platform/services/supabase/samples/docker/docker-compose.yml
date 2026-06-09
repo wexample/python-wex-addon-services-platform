@@ -1,53 +1,66 @@
 services:
   supabase_db:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_db
   supabase_analytics:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_analytics
   supabase_studio:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_studio
   supabase_kong:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_kong
   supabase_auth:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_auth
   supabase_rest:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_rest
   supabase_realtime:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_realtime
   supabase_storage:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_storage
   supabase_imgproxy:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_imgproxy
   supabase_meta:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_meta
   supabase_functions:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_functions
   supabase_vector:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_vector
   supabase_pooler:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_pooler

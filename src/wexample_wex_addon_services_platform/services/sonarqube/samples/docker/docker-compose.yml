@@ -1,5 +1,6 @@
 services:
   sonarqube:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_SONARQUBE_COMPOSE}
       service: sonarqube

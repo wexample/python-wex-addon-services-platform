@@ -1,5 +1,6 @@
 services:
   sonarqube:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_sonarqube
     image: sonarqube:9.9.2-community
     expose:

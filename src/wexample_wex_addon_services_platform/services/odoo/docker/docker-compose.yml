@@ -1,5 +1,6 @@
 services:
   odoo:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_odoo
     image: odoo:18.0
     ports:

@@ -1,5 +1,6 @@
 services:
   rabbitmq:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_rabbitmq
     image: rabbitmq:4.0.5-management
     environment:

@@ -1,5 +1,6 @@
 services:
   openclaw:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_OPENCLAW_COMPOSE}
       service: openclaw

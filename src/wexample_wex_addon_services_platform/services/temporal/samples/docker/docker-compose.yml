@@ -1,13 +1,16 @@
 services:
   temporal_db:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_TEMPORAL_COMPOSE}
       service: temporal_db
   temporal:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_TEMPORAL_COMPOSE}
       service: temporal
   temporal_ui:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_TEMPORAL_COMPOSE}
       service: temporal_ui

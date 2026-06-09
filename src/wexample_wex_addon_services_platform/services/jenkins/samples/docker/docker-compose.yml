@@ -1,5 +1,6 @@
 services:
   jenkins:
+    restart: unless-stopped
     extends:
       file: ${SERVICE_JENKINS_COMPOSE}
       service: jenkins

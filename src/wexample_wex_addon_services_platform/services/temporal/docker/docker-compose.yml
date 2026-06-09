@@ -1,6 +1,7 @@
 services:
 
   temporal_db:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_temporal_db
     image: postgres:16-alpine
     environment:
@@ -15,6 +16,7 @@ services:
           - temporal_db
 
   temporal:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_temporal
     image: temporalio/auto-setup:1.27.2
     depends_on:
@@ -32,6 +34,7 @@ services:
           - temporal
 
   temporal_ui:
+    restart: unless-stopped
     container_name: ${APP_PROJECT_NAME}_temporal_ui
     image: temporalio/ui:2.34.0
     depends_on:
