@@ -21,26 +21,11 @@ class AppService(BaseAppService):
                             "type": d,
                             "should_exist": True,
                             "children": [
-                                {
-                                    "name": "data",
-                                    "type": d,
-                                    "should_exist": True,
-                                    "mode": {
-                                        "owner": "999:999",
-                                        "permissions": "750",
-                                        "recursive": True,
-                                    },
-                                },
-                                {
-                                    "name": "config",
-                                    "type": d,
-                                    "should_exist": True,
-                                    "mode": {
-                                        "owner": "999:999",
-                                        "permissions": "755",
-                                        "recursive": True,
-                                    },
-                                },
+                                # PGDATA: postgres in supabase/postgres image runs
+                                # as uid 105 (NOT 999). Container init handles owner
+                                # and mode (700) itself — we just ensure the dir exists.
+                                {"name": "data", "type": d, "should_exist": True},
+                                {"name": "config", "type": d, "should_exist": True},
                             ],
                         },
                         {"name": "storage", "type": d, "should_exist": True},
