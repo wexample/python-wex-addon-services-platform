@@ -56,7 +56,7 @@ def supabase__db__migrate(
         "supabase_db",
         _PSQL + ["-t", "-A", "-c", "select filename from _migrations;"],
     )
-    applied = set(result.stdout.strip().splitlines())
+    applied = set(result.strip().splitlines())
 
     files = sorted(migrations_path.glob("*.sql"))
     pending = [f for f in files if f.name not in applied]
