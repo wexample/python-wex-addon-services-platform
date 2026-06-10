@@ -41,20 +41,10 @@ def supabase__db__reset(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    pass
-
-    from wexample_filestate.enum.scopes import Scope
-    from wexample_filestate.item.abstract_item_target import AbstractItemTarget
     from wexample_wex_addon_app.app_addon_manager import AppAddonManager
 
     io = context.io
     app_addon = AppAddonManager.from_kernel(context.kernel)
-
-    AbstractItemTarget.apply(
-        service.app_workdir,
-        interactive=False,
-        scopes={Scope.PERMISSIONS, Scope.OWNERSHIP},
-    )
 
     migrations_path = service.app_workdir.get_path() / "supabase" / "migrations"
     seed_path = service.app_workdir.get_path() / "supabase" / "seed.sql"
