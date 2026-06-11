@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from wexample_cli.const.tags import AudienceTag, EffectTag, ScopeTag
-from wexample_cli.decorator.as_sudo import as_sudo
 from wexample_cli.decorator.command import command
 from wexample_wex_core.const.globals import COMMAND_TYPE_SERVICE
 
@@ -24,7 +23,6 @@ create table if not exists _migrations (
 """
 
 
-@as_sudo()
 @command(
     type=COMMAND_TYPE_SERVICE,
     description="Reset local Supabase: drop schema, re-run all migrations, apply seed",
@@ -43,10 +41,6 @@ def supabase__db__reset(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    import subprocess
-
-    from wexample_filestate.enum.scopes import Scope
-    from wexample_filestate.item.abstract_item_target import AbstractItemTarget
     from wexample_wex_addon_app.app_addon_manager import AppAddonManager
 
     io = context.io
@@ -58,21 +52,6 @@ def supabase__db__reset(
     if not migrations_path.exists():
         io.error(message="supabase/migrations/ not found")
         return
-
-    # Repair PGDATA ownership/mode if something (e.g. `wex own/this`) corrupted
-    # it. The app_service.py contribution declares supabase/db/data as
-    # 105:106 / 700, which is what postgres in the supabase image expects.
-    io.log("Repairing PGDATA permissions…")
-    AbstractItemTarget.apply(
-        service.app_workdir,
-        interactive=False,
-        scopes={Scope.PERMISSIONS, Scope.OWNERSHIP},
-    )
-    # Bounce the DB container so postgres re-opens its files with the freshly
-    # corrected ownership (otherwise the running process keeps its FDs).
-    container = app_addon.get_service_docker_container_name("supabase_db")
-    if container:
-        subprocess.run(["docker", "restart", container], check=False)
 
     # 1. Drop and recreate schema
     io.log("Dropping schema…")
