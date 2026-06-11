@@ -21,10 +21,20 @@ class AppService(BaseAppService):
                             "type": d,
                             "should_exist": True,
                             "children": [
-                                # PGDATA: postgres in supabase/postgres image runs
-                                # as uid 105 (NOT 999). Container init handles owner
-                                # and mode (700) itself — we just ensure the dir exists.
-                                {"name": "data", "type": d, "should_exist": True},
+                                # PGDATA: postgres in the supabase/postgres image
+                                # runs as uid 105:106 and requires mode 700.
+                                # Declared here so app/start's rectify protects
+                                # the dir against accidental chown (e.g. own/this).
+                                {
+                                    "name": "data",
+                                    "type": d,
+                                    "should_exist": True,
+                                    "mode": {
+                                        "owner": "105:106",
+                                        "permissions": "700",
+                                        "recursive": True,
+                                    },
+                                },
                                 {"name": "config", "type": d, "should_exist": True},
                             ],
                         },
