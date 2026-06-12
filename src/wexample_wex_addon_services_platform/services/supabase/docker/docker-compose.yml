@@ -436,9 +436,10 @@ services:
       context: ${APP_SETUP_PATH}docker/supabase_cli
     working_dir: /var/www/html
     environment:
-      # postgresql:// scheme (not postgres://) — the CLI only honors
-      # sslmode=disable with the long form, and the self-hosted db has no TLS.
-      SUPABASE_DB_URL: postgresql://postgres:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}?sslmode=disable
+      SUPABASE_DB_URL: postgresql://postgres:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}
+      # The CLI ignores `?sslmode=disable` in the URL but honors the standard
+      # libpq env var — required because the self-hosted db has no TLS.
+      PGSSLMODE: disable
     volumes:
       - ${APP_PATH}supabase:/var/www/html/supabase
     networks:
