@@ -428,3 +428,20 @@ services:
       wex_net:
         aliases:
           - pooler
+
+  supabase_cli:
+    container_name: ${APP_PROJECT_NAME}_supabase_cli
+    restart: unless-stopped
+    build:
+      context: ${APP_SETUP_PATH}docker/supabase_cli
+    working_dir: /var/www/html
+    environment:
+      # postgresql:// scheme (not postgres://) — the CLI only honors
+      # sslmode=disable with the long form, and the self-hosted db has no TLS.
+      SUPABASE_DB_URL: postgresql://postgres:${SUPABASE_POSTGRES_PASSWORD}@${SUPABASE_POSTGRES_HOST:-supabase_db}:${SUPABASE_POSTGRES_PORT:-5432}/${SUPABASE_POSTGRES_DB:-postgres}?sslmode=disable
+    volumes:
+      - ${APP_PATH}supabase:/var/www/html/supabase
+    networks:
+      wex_net:
+        aliases:
+          - supabase_cli

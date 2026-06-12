@@ -12,20 +12,10 @@ if TYPE_CHECKING:
     from wexample_cli.context.execution_context import ExecutionContext
     from wexample_wex_addon_app.service.app_service import AppService
 
-_PSQL = ["psql", "-U", "postgres", "-d", "postgres"]
-
-_DROP_SCHEMA = "drop schema public cascade; create schema public;"
-_ENSURE_TRACKING = """
-create table if not exists _migrations (
-  filename text primary key,
-  applied_at timestamptz not null default now()
-);
-"""
-
 
 @command(
     type=COMMAND_TYPE_SERVICE,
-    description="Reset local Supabase: drop schema, re-run all migrations, apply seed",
+    description="Reset Supabase via the official CLI: drop schemas, re-run migrations, apply seed",
     tags=[
         DomainTag.DB,
         DomainTag.DB_POSTGRES,
@@ -46,42 +36,14 @@ def supabase__db__reset(
     io = context.io
     app_addon = AppAddonManager.from_kernel(context.kernel)
 
-    migrations_path = service.app_workdir.get_path() / "supabase" / "migrations"
-    seed_path = service.app_workdir.get_path() / "supabase" / "seed.sql"
-
-    if not migrations_path.exists():
-        io.error(message="supabase/migrations/ not found")
-        return
-
-    # 1. Drop and recreate schema
-    io.log("Dropping schema…")
-    app_addon.docker_exec("supabase_db", _PSQL + ["-c", _DROP_SCHEMA])
-
-    # 2. Recreate migration tracking table
-    app_addon.docker_exec("supabase_db", _PSQL + ["-c", _ENSURE_TRACKING])
-
-    # 3. Apply all migrations in order
-    files = sorted(migrations_path.glob("*.sql"))
-    for migration in files:
-        io.log(f"Applying {migration.name}…")
-        app_addon.docker_cp("supabase_db", migration, "/tmp/_migration.sql")
-        app_addon.docker_exec("supabase_db", _PSQL + ["-f", "/tmp/_migration.sql"])
-        app_addon.docker_exec(
-            "supabase_db",
-            _PSQL
-            + [
-                "-c",
-                f"insert into _migrations (filename) values ('{migration.name}');",
-            ],
-        )
-
-    io.success(message=f"{len(files)} migration(s) applied.")
-
-    # 4. Apply seed if present
-    if seed_path.exists():
-        io.log("Applying seed…")
-        app_addon.docker_cp("supabase_db", seed_path, "/tmp/_seed.sql")
-        app_addon.docker_exec("supabase_db", _PSQL + ["-f", "/tmp/_seed.sql"])
-        io.success(message="Seed applied.")
-    else:
-        io.log("No seed.sql found, skipping.")
+    # `supabase db reset --db-url` drops user schemas, replays everything in
+    # supabase/migrations/ and applies supabase/seed.sql — the CLI owns the
+    # whole lifecycle, including its supabase_migrations.schema_migrations
+    # tracking table.
+    output = app_addon.docker_exec(
+        "supabase_cli",
+        ["sh", "-c", 'supabase db reset --yes --db-url "$SUPABASE_DB_URL"'],
+    )
+    if output.strip():
+        io.log(output.strip())
+    io.success(message="Database reset.")

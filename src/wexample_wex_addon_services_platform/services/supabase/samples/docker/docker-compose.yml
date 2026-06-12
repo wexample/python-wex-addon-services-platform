@@ -64,3 +64,10 @@ services:
     extends:
       file: ${SERVICE_SUPABASE_COMPOSE}
       service: supabase_pooler
+  supabase_cli:
+    restart: unless-stopped
+    extends:
+      file: ${SERVICE_SUPABASE_COMPOSE}
+      service: supabase_cli
+    build:
+      context: ${APP_SETUP_PATH}docker/supabase_cli

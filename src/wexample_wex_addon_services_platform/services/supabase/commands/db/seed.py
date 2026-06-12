@@ -32,10 +32,10 @@ def supabase__db__seed(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
+    from wexample_wex_addon_app.app_addon_manager import AppAddonManager
+
     io = context.io
-    app_addon = __import__(
-        "wexample_wex_addon_app.app_addon_manager", fromlist=["AppAddonManager"]
-    ).AppAddonManager.from_kernel(context.kernel)
+    app_addon = AppAddonManager.from_kernel(context.kernel)
 
     seed_path = service.app_workdir.get_path() / "supabase" / "seed.sql"
     if not seed_path.exists():
