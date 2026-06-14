@@ -1,5 +1,5 @@
 .env
-tmp/
 /.env
-/tmp/
 /local/
+/tmp/
+tmp/
