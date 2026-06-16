@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/gitlab/commands/service/ready.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T08:57:09+00:00",
+  "last_rev": "700cd1671e888ef9e8d7255e68b031f156df6459",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "replace capture_output=True with DEVNULL to skip stdout/stderr buffering when only returncode is used",
+  "in_progress": null
+}

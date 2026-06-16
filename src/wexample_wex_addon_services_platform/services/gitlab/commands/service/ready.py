@@ -44,7 +44,8 @@ def gitlab__service__ready(
 
     result = subprocess.run(
         ["docker", "exec", container_name, "gitlab-healthcheck"],
-        capture_output=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
     return BooleanResponse(kernel=context.kernel, content=result.returncode == 0)
