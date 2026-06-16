@@ -35,11 +35,12 @@ def openclaw__service__setup(
     # last-good snapshots — owned by the running container after first start).
     # Seed it on each start if missing, typically right after a fresh prod
     # clone. Subsequent runs are no-op.
-    json_path = service.app_workdir.get_path() / "openclaw" / "data" / "openclaw.json"
+    app_workdir = service.app_workdir
+    json_path = app_workdir.get_path() / "openclaw" / "data" / "openclaw.json"
     if json_path.exists():
         return
 
-    domain = service.app_workdir.get_config().search("domain").get_str_or_none()
+    domain = app_workdir.get_config().search("domain").get_str_or_none()
     allowed_origins = [
         "http://localhost:18789",
         "http://127.0.0.1:18789",
