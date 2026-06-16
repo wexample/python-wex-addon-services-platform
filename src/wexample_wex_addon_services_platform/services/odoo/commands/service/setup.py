@@ -44,8 +44,9 @@ def odoo__service__setup(
     pg_port = runtime.search("service.postgres.port").get_int_or_default(5432)
     pg_user = runtime.search("service.postgres.user").get_str_or_default("postgres")
     pg_password = runtime.search("service.postgres.password").get_str_or_none() or ""
-    db_name = runtime.search(f"service.{service.name}.db_name").get_str()
-    master_passwd = runtime.search(f"service.{service.name}.master_passwd").get_str()
+    svc_name = service.name
+    db_name = runtime.search(f"service.{svc_name}.db_name").get_str()
+    master_passwd = runtime.search(f"service.{svc_name}.master_passwd").get_str()
 
     conf_lines = [
         "[options]",
