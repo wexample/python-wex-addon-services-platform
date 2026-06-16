@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from wexample_wex_addon_app.service.app_service import AppService
 
 _PSQL = ["psql", "-U", "postgres", "-d", "postgres"]
+_PSQL_SEED = _PSQL + ["-f", "/tmp/_seed.sql"]
 
 
 @command(
@@ -44,5 +45,5 @@ def supabase__db__seed(
 
     io.log("Seeding database…")
     app_addon.docker_cp("supabase_db", seed_path, "/tmp/_seed.sql")
-    app_addon.docker_exec("supabase_db", _PSQL + ["-f", "/tmp/_seed.sql"])
+    app_addon.docker_exec("supabase_db", _PSQL_SEED)
     io.success(message="Seed applied.")

@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/supabase/commands/db/seed.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:17:59+00:00",
+  "last_rev": "abe9b37fbf69caba202e72feeec9d359e6d6ae93",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted `_PSQL + [\"-f\", \"/tmp/_seed.sql\"]` list concat out of function body into module-level constant `_PSQL_SEED`",
+  "in_progress": null
+}
