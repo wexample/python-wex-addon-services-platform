@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/gitlab_runner/commands/runner/unregister.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:00:04+00:00",
+  "last_rev": "d79d90300d900dba64b6bd7f570f20cb434e4d68",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted `import subprocess` from function body to module level, matching sibling register.py/list.py",
+  "in_progress": null
+}
