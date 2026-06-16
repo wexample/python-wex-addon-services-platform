@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/openclaw/commands/service/ready.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:14:25+00:00",
+  "last_rev": "f3ebc0b2c7b44fc9a3c3b40f45e3c7783773b329",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted subprocess to module level and replaced capture_output=True with DEVNULL to skip pipe buffering",
+  "in_progress": null
+}
