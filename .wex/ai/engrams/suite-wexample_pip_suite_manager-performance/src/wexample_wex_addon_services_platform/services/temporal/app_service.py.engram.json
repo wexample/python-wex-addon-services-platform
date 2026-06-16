@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/temporal/app_service.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:20:53+00:00",
+  "last_rev": "4b2ac083c2c6284b3d4a2dbed3c4cb82aba30716",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted DiskItemType import from method body to module level to avoid per-call sys.modules lookup",
+  "in_progress": null
+}

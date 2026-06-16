@@ -1,12 +1,11 @@
 from __future__ import annotations
 
+from wexample_filestate.const.disk import DiskItemType
 from wexample_wex_addon_app.service.app_service import AppService as BaseAppService
 
 
 class AppService(BaseAppService):
     def get_workdir_contribution(self, workdir) -> dict:
-        from wexample_filestate.const.disk import DiskItemType
-
         return {
             "children": [
                 {
