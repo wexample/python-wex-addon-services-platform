@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/gitlab/app_service.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T08:53:55+00:00",
+  "last_rev": "35aa958efda96826a1000d574b1673f4431d339d",
+  "last_decision": "skip",
+  "kinds": [],
+  "notes": "single config method with no loops; deferred import is intentional; no hot-path invariants to hoist",
+  "in_progress": null
+}
