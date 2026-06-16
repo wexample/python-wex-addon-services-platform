@@ -9,7 +9,6 @@ _NC_MODE = {"owner": "33:33", "permissions": "750", "recursive": True}
 
 class AppService(BaseAppService):
     def get_workdir_contribution(self, workdir) -> dict:
-
         return {
             "children": [
                 {

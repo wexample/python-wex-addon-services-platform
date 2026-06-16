@@ -9,11 +9,11 @@ from wexample_wex_core.const.globals import COMMAND_TYPE_SERVICE
 
 from wexample_wex_addon_services_platform.const.tags import DomainTag
 
-_CONF_FILES = ("wal-g.conf", "read-replica.conf", "supautils.conf")
-
 if TYPE_CHECKING:
     from wexample_cli.context.execution_context import ExecutionContext
     from wexample_wex_addon_app.service.app_service import AppService
+
+_CONF_FILES = ("wal-g.conf", "read-replica.conf", "supautils.conf")
 
 
 @command(
