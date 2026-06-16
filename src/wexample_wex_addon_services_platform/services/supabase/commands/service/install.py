@@ -49,14 +49,16 @@ def supabase__service__install(
         file_mkdir_as_real_user,
     )
 
-    def _jwt(secret: str, role: str) -> str:
-        header = (
-            base64.urlsafe_b64encode(
-                json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
-            )
-            .rstrip(b"=")
-            .decode()
+    # Static header is invariant across every _jwt call — compute once.
+    _jwt_header = (
+        base64.urlsafe_b64encode(
+            json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
         )
+        .rstrip(b"=")
+        .decode()
+    )
+
+    def _jwt(secret: str, role: str) -> str:
         now = int(time.time())
         payload = (
             base64.urlsafe_b64encode(
@@ -75,13 +77,15 @@ def supabase__service__install(
         sig = (
             base64.urlsafe_b64encode(
                 hmac.new(
-                    secret.encode(), f"{header}.{payload}".encode(), hashlib.sha256
+                    secret.encode(),
+                    f"{_jwt_header}.{payload}".encode(),
+                    hashlib.sha256,
                 ).digest()
             )
             .rstrip(b"=")
             .decode()
         )
-        return f"{header}.{payload}.{sig}"
+        return f"{_jwt_header}.{payload}.{sig}"
 
     app_path = service.app_workdir.get_path()
     jwt_secret = secrets.token_hex(32)
@@ -125,8 +129,12 @@ def supabase__service__install(
         "pooler/pooler.exs": supabase_config_path / "pooler" / "pooler.exs",
     }
 
+    # Pre-create unique parent directories to avoid redundant mkdir calls
+    # (e.g. supabase_config_path/"db" would otherwise be created 8 times).
+    for parent_dir in {p.parent for p in files_to_fetch.values()}:
+        file_mkdir_as_real_user(parent_dir)
+
     for remote_path, local_path in files_to_fetch.items():
-        file_mkdir_as_real_user(local_path.parent)
         url = f"{base_url}/{remote_path}"
         result = subprocess.run(
             ["curl", "-sSfL", url, "-o", str(local_path)], capture_output=True

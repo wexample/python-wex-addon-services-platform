@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/supabase/commands/service/install.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:19:17+00:00",
+  "last_rev": "8ec1002e1b8c9466bff292c257822ec12aaba7f9",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted static JWT header out of _jwt; deduplicated file_mkdir_as_real_user calls before fetch loop",
+  "in_progress": null
+}
