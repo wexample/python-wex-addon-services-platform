@@ -55,7 +55,8 @@ def odoo__service__ready(
             "/dev/null",
             "http://localhost:8069/web/login",
         ],
-        capture_output=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
     return BooleanResponse(kernel=context.kernel, content=result.returncode == 0)

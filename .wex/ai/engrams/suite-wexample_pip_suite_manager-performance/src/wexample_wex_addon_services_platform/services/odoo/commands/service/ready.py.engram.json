@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/odoo/commands/service/ready.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:08:37+00:00",
+  "last_rev": "b2d0c4103fe36323f0029b6ffc4706d5cded115b",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "replace capture_output=True with DEVNULL to avoid buffering unused subprocess output into Python memory",
+  "in_progress": null
+}
