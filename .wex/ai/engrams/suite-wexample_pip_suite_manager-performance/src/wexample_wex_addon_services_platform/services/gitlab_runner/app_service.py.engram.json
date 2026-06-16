@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/gitlab_runner/app_service.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T08:57:43+00:00",
+  "last_rev": "52f86bffb63a212d8e1ac696a8b3c7715394b688",
+  "last_decision": "skip",
+  "kinds": [],
+  "notes": "single trivial method returning a constant dict; lazy import is intentional and already cached by sys.modules — no hot path to optimize",
+  "in_progress": null
+}
