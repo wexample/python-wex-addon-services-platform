@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/n8n/commands/service/ready.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:04:54+00:00",
+  "last_rev": "754c6ff45db477837421fe7325635738d5d5b92e",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "replace capture_output=True with DEVNULL — only returncode used, avoids buffering curl JSON response body in memory",
+  "in_progress": null
+}
