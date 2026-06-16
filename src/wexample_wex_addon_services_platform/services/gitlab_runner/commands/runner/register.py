@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 from typing import TYPE_CHECKING
 
 from wexample_cli.decorator.command import command
@@ -88,11 +89,6 @@ def gitlab_runner__runner__register(
     docker_auth_password: str | None = None,
     docker_auth_registry: str | None = None,
 ) -> None:
-    import base64
-    import json
-    import subprocess
-    from urllib.parse import urlparse
-
     runtime = service.app_workdir.get_runtime_config()
     app_project_name = runtime.search("app.project_name").get_str()
     container_name = f"{app_project_name}_{service.name}"
@@ -131,8 +127,13 @@ def gitlab_runner__runner__register(
     # new [[runners]] block, so CI jobs can pull private images from the
     # GitLab Docker registry without having to docker login at runtime.
     if docker_auth_user and docker_auth_password:
+        import base64
+        import json
+
         registry = docker_auth_registry
         if not registry:
+            from urllib.parse import urlparse
+
             host = urlparse(url).hostname or ""
             # GitLab Omnibus convention: gitlab.example.com hosts its docker
             # registry at registry.example.com. Override with the option if
