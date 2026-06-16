@@ -47,6 +47,7 @@ def supabase__db__migrate(
         "supabase_cli",
         ["sh", "-c", 'supabase db push --yes --db-url "$SUPABASE_DB_URL"'],
     )
-    if output.strip():
-        io.log(output.strip())
+    stripped = output.strip()
+    if stripped:
+        io.log(stripped)
     io.success(message="Migrations up to date.")
