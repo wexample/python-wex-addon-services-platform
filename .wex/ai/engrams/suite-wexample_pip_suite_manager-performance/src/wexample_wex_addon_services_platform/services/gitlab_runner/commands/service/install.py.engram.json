@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/gitlab_runner/commands/service/install.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:00:52+00:00",
+  "last_rev": "6618257daacd6eb9c4db477fbb96c38849e2952c",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted service.app_workdir (×3) and concurrent f-string path (×2) into locals",
+  "in_progress": null
+}
