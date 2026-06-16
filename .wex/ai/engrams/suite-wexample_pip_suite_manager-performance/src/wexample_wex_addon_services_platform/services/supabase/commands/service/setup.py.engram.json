@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/supabase/commands/service/setup.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:20:25+00:00",
+  "last_rev": "8879afdd9da06c9bc40f347ef4e295bf11988b1f",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted invariant conf-file tuple to module-level constant _CONF_FILES, avoiding list allocation on each call",
+  "in_progress": null
+}
