@@ -23,14 +23,14 @@ def gitlab_runner__service__setup(
     # already present (typical: repo cloned from git with a versioned
     # config.toml), we leave it alone. Otherwise seed a minimal stub so the
     # container has a valid file to mount.
+    conf_path = service.app_workdir.get_path() / "config" / "config.toml"
+    if conf_path.exists():
+        return
+
     runtime = service.app_workdir.get_runtime_config()
     concurrent = runtime.search(
         f"service.{service.name}.concurrent"
     ).get_int_or_default(4)
-
-    conf_path = service.app_workdir.get_path() / "config" / "config.toml"
-    if conf_path.exists():
-        return
 
     conf_lines = [
         f"concurrent = {concurrent}",
