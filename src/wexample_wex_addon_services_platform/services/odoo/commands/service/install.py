@@ -31,20 +31,24 @@ def odoo__service__install(
 ) -> None:
     from wexample_helpers.helpers.string import string_random_token
 
-    app_name = service.app_workdir.get_config().search("global.name").get_str()
-    config_file = service.app_workdir.get_config_file()
+    svc_name = service.name
+    svc_prefix = f"service.{svc_name}"
+    app_workdir = service.app_workdir
+
+    app_name = app_workdir.get_config().search("global.name").get_str()
+    config_file = app_workdir.get_config_file()
     config = config_file.read_config()
 
     db_name = (
-        config.search(f"service.{service.name}.db_name").get_str_or_none() or app_name
+        config.search(f"{svc_prefix}.db_name").get_str_or_none() or app_name
     )
     master_passwd = (
-        config.search(f"service.{service.name}.master_passwd").get_str_or_none()
+        config.search(f"{svc_prefix}.master_passwd").get_str_or_none()
         or string_random_token()
     )
 
-    config.set_by_path(f"service.{service.name}.db_name", db_name)
-    config.set_by_path(f"service.{service.name}.master_passwd", master_passwd)
+    config.set_by_path(f"{svc_prefix}.db_name", db_name)
+    config.set_by_path(f"{svc_prefix}.master_passwd", master_passwd)
 
     # Odoo's official image refuses to connect as the postgres superuser
     # (`Using the database user 'postgres' is a security risk, aborting.`),
