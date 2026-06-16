@@ -1,24 +1,23 @@
 from __future__ import annotations
 
+from wexample_filestate.const.disk import DiskItemType
 from wexample_wex_addon_app.service.app_service import AppService as BaseAppService
+
+_D = DiskItemType.DIRECTORY
 
 
 class AppService(BaseAppService):
     def get_workdir_contribution(self, workdir) -> dict:
-        from wexample_filestate.const.disk import DiskItemType
-
-        d = DiskItemType.DIRECTORY
-
         return {
             "children": [
                 {
                     "name": "supabase",
-                    "type": d,
+                    "type": _D,
                     "should_exist": True,
                     "children": [
                         {
                             "name": "db",
-                            "type": d,
+                            "type": _D,
                             "should_exist": True,
                             "children": [
                                 # PGDATA: postgres in the supabase/postgres image
@@ -27,7 +26,7 @@ class AppService(BaseAppService):
                                 # the dir against accidental chown (e.g. own/this).
                                 {
                                     "name": "data",
-                                    "type": d,
+                                    "type": _D,
                                     "should_exist": True,
                                     "mode": {
                                         "owner": "105:106",
@@ -35,21 +34,21 @@ class AppService(BaseAppService):
                                         "recursive": True,
                                     },
                                 },
-                                {"name": "config", "type": d, "should_exist": True},
+                                {"name": "config", "type": _D, "should_exist": True},
                             ],
                         },
-                        {"name": "storage", "type": d, "should_exist": True},
-                        {"name": "functions", "type": d, "should_exist": True},
-                        {"name": "snippets", "type": d, "should_exist": True},
+                        {"name": "storage", "type": _D, "should_exist": True},
+                        {"name": "functions", "type": _D, "should_exist": True},
+                        {"name": "snippets", "type": _D, "should_exist": True},
                         {
                             "name": "config",
-                            "type": d,
+                            "type": _D,
                             "should_exist": True,
                             "children": [
-                                {"name": "api", "type": d, "should_exist": True},
-                                {"name": "db", "type": d, "should_exist": True},
-                                {"name": "logs", "type": d, "should_exist": True},
-                                {"name": "pooler", "type": d, "should_exist": True},
+                                {"name": "api", "type": _D, "should_exist": True},
+                                {"name": "db", "type": _D, "should_exist": True},
+                                {"name": "logs", "type": _D, "should_exist": True},
+                                {"name": "pooler", "type": _D, "should_exist": True},
                             ],
                         },
                     ],

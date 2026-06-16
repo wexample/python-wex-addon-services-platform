@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/supabase/app_service.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:16:18+00:00",
+  "last_rev": "3998257f27105f1959701075420ec29b5167ce11",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted DiskItemType import and DIRECTORY alias out of get_workdir_contribution into module level",
+  "in_progress": null
+}
