@@ -38,8 +38,7 @@ def ollama__service__ready(
     from wexample_app.response.boolean_response import BooleanResponse
 
     runtime = service.app_workdir.get_runtime_config()
-    app_project_name = runtime.search("app.project_name").get_str()
-    container_name = f"{app_project_name}_{service.name}"
+    container_name = f"{runtime.search('app.project_name').get_str()}_{service.name}"
 
     result = subprocess.run(
         [
