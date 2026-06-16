@@ -32,15 +32,18 @@ def gitlab__service__install(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    app_name = service.app_workdir.get_config().search("global.name").get_str()
-    config_file = service.app_workdir.get_config_file()
+    app_workdir = service.app_workdir
+    svc_name = service.name
+    app_name = app_workdir.get_config().search("global.name").get_str()
+    config_file = app_workdir.get_config_file()
     config = config_file.read_config()
 
-    config.set_by_path(f"service.{service.name}.host", f"{app_name}_{service.name}")
-    config.set_by_path(f"service.{service.name}.port", 80)
-    config.set_by_path(f"service.{service.name}.port_ssh", 4567)
+    svc_path = f"service.{svc_name}"
+    config.set_by_path(f"{svc_path}.host", f"{app_name}_{svc_name}")
+    config.set_by_path(f"{svc_path}.port", 80)
+    config.set_by_path(f"{svc_path}.port_ssh", 4567)
 
     config_file.write_config(config)
-    service.app_workdir.get_runtime_config(rebuild=True)
+    app_workdir.get_runtime_config(rebuild=True)
 
     context.io.log(f"Configured gitlab service for app '{app_name}'")
