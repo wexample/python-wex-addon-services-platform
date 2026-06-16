@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/nextcloud/commands/service/ready.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:06:17+00:00",
+  "last_rev": "55007c8dba37faa0c5225024b6add214d61811b5",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoist subprocess to module level; replace capture_output with DEVNULL to skip unused pipe allocation",
+  "in_progress": null
+}

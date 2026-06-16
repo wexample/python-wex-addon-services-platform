@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 from typing import TYPE_CHECKING
 
 from wexample_cli.const.tags import AudienceTag, EffectTag, ScopeTag
@@ -33,8 +34,6 @@ def nextcloud__service__ready(
     context: ExecutionContext,
     service: AppService,
 ) -> BooleanResponse:
-    import subprocess
-
     from wexample_app.response.boolean_response import BooleanResponse
 
     runtime = service.app_workdir.get_runtime_config()
@@ -50,7 +49,8 @@ def nextcloud__service__ready(
             "-sf",
             "http://localhost/status.php",
         ],
-        capture_output=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
     return BooleanResponse(kernel=context.kernel, content=result.returncode == 0)
