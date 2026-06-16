@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/supabase/commands/service/ready.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:19:46+00:00",
+  "last_rev": "639cbdac155cfa5a06cbf3b51f5f2289b6ec47d4",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted stdlib `import subprocess` from function body to module level",
+  "in_progress": null
+}

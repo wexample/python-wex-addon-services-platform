@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 from typing import TYPE_CHECKING
 
 from wexample_cli.const.tags import AudienceTag, EffectTag, ScopeTag
@@ -34,8 +35,6 @@ def supabase__service__ready(
     context: ExecutionContext,
     service: AppService,
 ) -> BooleanResponse:
-    import subprocess
-
     from wexample_app.response.boolean_response import BooleanResponse
 
     runtime = service.app_workdir.get_runtime_config()
