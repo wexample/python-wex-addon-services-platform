@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/n8n/commands/service/install.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:04:28+00:00",
+  "last_rev": "4064be0add68aa6722ba3016f5ca31b4674a2f08",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted repeated `service.name` f-string prefix into `basic_auth_prefix` local to avoid double attribute lookup and string build",
+  "in_progress": null
+}

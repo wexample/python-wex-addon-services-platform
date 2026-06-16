@@ -34,11 +34,9 @@ def n8n__service__install(
     config_file = service.app_workdir.get_config_file()
     config = config_file.read_config()
 
-    config.set_by_path(f"service.{service.name}.basic_auth.user", "admin")
-    config.set_by_path(
-        f"service.{service.name}.basic_auth.password",
-        string_random_token(),
-    )
+    basic_auth_prefix = f"service.{service.name}.basic_auth"
+    config.set_by_path(f"{basic_auth_prefix}.user", "admin")
+    config.set_by_path(f"{basic_auth_prefix}.password", string_random_token())
 
     config_file.write_config(config)
     service.app_workdir.get_runtime_config(rebuild=True)
