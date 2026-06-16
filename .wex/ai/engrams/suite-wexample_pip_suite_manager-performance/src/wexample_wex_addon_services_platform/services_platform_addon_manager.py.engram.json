@@ -2,10 +2,10 @@
   "engram_version": 1,
   "source_key": "src/wexample_wex_addon_services_platform/services_platform_addon_manager.py",
   "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
-  "last_visited_at": "2026-06-16T09:21:24+00:00",
-  "last_rev": "55f1706f80431522ba407309df5f0741afe3bc1b",
-  "last_decision": "edit",
+  "last_visited_at": "2026-06-16T18:54:16+00:00",
+  "last_rev": "042f766238735331d58cead9382b245d0310f8c0",
+  "last_decision": "skip",
   "kinds": [],
-  "notes": "guard `Any` import under TYPE_CHECKING — annotation is never evaluated at runtime due to `from __future__ import annotations`",
+  "notes": "single deferred-import method; module cached by sys.modules; Any already behind TYPE_CHECKING; no hot path to optimize",
   "in_progress": null
 }
