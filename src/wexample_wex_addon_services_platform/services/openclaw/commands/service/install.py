@@ -34,12 +34,10 @@ def openclaw__service__install(
     config_file = service.app_workdir.get_config_file()
     config = config_file.read_config()
 
-    config.set_by_path(f"service.{service.name}.skip_onboarding", True)
-    config.set_by_path(f"service.{service.name}.sandbox", False)
-    config.set_by_path(
-        f"service.{service.name}.init_token",
-        string_random_token(),
-    )
+    prefix = f"service.{service.name}"
+    config.set_by_path(f"{prefix}.skip_onboarding", True)
+    config.set_by_path(f"{prefix}.sandbox", False)
+    config.set_by_path(f"{prefix}.init_token", string_random_token())
 
     config_file.write_config(config)
     service.app_workdir.get_runtime_config(rebuild=True)
