@@ -44,6 +44,7 @@ def supabase__db__reset(
         "supabase_cli",
         ["sh", "-c", 'supabase db reset --yes --db-url "$SUPABASE_DB_URL"'],
     )
-    if output.strip():
-        io.log(output.strip())
+    stripped = output.strip()
+    if stripped:
+        io.log(stripped)
     io.success(message="Database reset.")

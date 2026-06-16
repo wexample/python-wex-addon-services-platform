@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/supabase/commands/db/reset.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:17:10+00:00",
+  "last_rev": "12f5531f5d5ea9a701853dad04a4a2baa81b7771",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "cached output.strip() to avoid double call in supabase db reset command",
+  "in_progress": null
+}
