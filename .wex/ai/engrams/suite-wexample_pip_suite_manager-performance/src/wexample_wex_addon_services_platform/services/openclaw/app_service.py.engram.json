@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/openclaw/app_service.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:12:53+00:00",
+  "last_rev": "c10ed330d50358595e11e2a1f1f0ade6890ad8e9",
+  "last_decision": "skip",
+  "kinds": [],
+  "notes": "single one-shot config method, not a hot path; deferred import is intentional (circular-import guard); no loops or repeated computation to optimize",
+  "in_progress": null
+}
