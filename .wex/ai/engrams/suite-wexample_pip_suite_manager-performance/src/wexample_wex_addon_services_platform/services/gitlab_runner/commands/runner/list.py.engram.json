@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/gitlab_runner/commands/runner/list.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T08:58:21+00:00",
+  "last_rev": "bb0fa11e9d184284778d29680bb85c25257b82a3",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted `import subprocess` from function body to module level to avoid sys.modules lookup on each invocation",
+  "in_progress": null
+}
