@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/ollama/app_service.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:09:44+00:00",
+  "last_rev": "8e62359d1627260867b0f7fb0f4f5249a886e9dd",
+  "last_decision": "skip",
+  "kinds": [],
+  "notes": "single one-time setup method returning a static dict; deferred import is intentional (circular-import guard), not a hot path",
+  "in_progress": null
+}
