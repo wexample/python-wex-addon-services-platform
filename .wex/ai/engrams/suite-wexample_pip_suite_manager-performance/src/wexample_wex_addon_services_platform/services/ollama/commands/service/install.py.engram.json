@@ -1,0 +1,11 @@
+{
+  "engram_version": 1,
+  "source_key": "src/wexample_wex_addon_services_platform/services/ollama/commands/service/install.py",
+  "cache_nonce": "1c2800147ebc4367950bb7b61bd21d00",
+  "last_visited_at": "2026-06-16T09:10:18+00:00",
+  "last_rev": "e8961dee1bc20b28290fd88b6eb013f38dec26cf",
+  "last_decision": "edit",
+  "kinds": [],
+  "notes": "hoisted service.app_workdir, service.name, and service key prefix out of repeated attribute lookups",
+  "in_progress": null
+}
