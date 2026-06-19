@@ -43,7 +43,7 @@ def supabase__service__install(
     import subprocess
     import time
 
-    from wexample_helpers.helpers.file import (
+    from wexample_helpers.helper.file import (
         file_chown_as_real_user,
         file_env_append_as_real_user,
         file_mkdir_as_real_user,

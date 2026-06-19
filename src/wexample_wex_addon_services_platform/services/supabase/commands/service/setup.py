@@ -34,7 +34,7 @@ def supabase__service__setup(
     context: ExecutionContext,
     service: AppService,
 ) -> None:
-    from wexample_helpers.helpers.file import (
+    from wexample_helpers.helper.file import (
         file_chown_as_real_user,
         file_mkdir_as_real_user,
     )
