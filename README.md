@@ -1,6 +1,6 @@
 # wex_addon_services_platform
 
-Version: 12.8.0
+Version: 12.8.1
 
 Platform services (n8n, gitlab, jenkins...) for wex
 
